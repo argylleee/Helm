@@ -19,7 +19,8 @@ it("PTY lifecycle handles keyboard, resize, plain output and Ctrl+C cleanup", as
     terminal.onExit((event) => resolve(event.exitCode));
   });
   const waitFor = async (text: string) => {
-    const deadline = Date.now() + 10000;
+    // ConPTY/native process initialization is slower on loaded Windows hosts.
+    const deadline = Date.now() + 30000;
     while (!output.includes(text)) {
       if (Date.now() > deadline)
         throw new Error(`PTY output did not include ${text}: ${output.slice(-2000)}`);
@@ -45,4 +46,4 @@ it("PTY lifecycle handles keyboard, resize, plain output and Ctrl+C cleanup", as
       terminal.kill();
     } catch {}
   }
-}, 20000);
+}, 60000);

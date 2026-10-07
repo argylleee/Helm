@@ -1,0 +1,17 @@
+# Benchmark methodology
+
+Helm V1 uses original, small curated tasks in four categories. Coding means static code reading, reasoning means closed answers, instruction means lexical/format constraints, and structured means JSON object types/field values. These categories are limited proxies for a workflow, not comprehensive capability scores. In particular, the selector may match Python debugging or SQL to the general coding pack even though the initial pack primarily tests JavaScript semantics. The proposal warns that it is selecting curated coverage, not generating domain-specific tasks.
+
+Each active generation has 32 tasks: 24 immutable anchors and 8 dynamic tasks. Dynamic tasks rotate only through a new generation. A corrected reasoning generation clarifies mathematical assumptions; the old generation remains available. Comparisons use unchanged anchors actually scheduled in both runs. New task IDs/versions replace changed reference definitions.
+
+Task correctness is [0,1]. Exact and JSON evaluators are binary; instruction constraints use the fraction of declared checks passed. Summaries use declared task weights on valid evaluated trials, alongside valid/scheduled coverage and failure records. Provider failures do not become correct answers or vanish from the denominator. Ranking uses the same complete common task set and weights across candidate models.
+
+Quick mode selects 12 tasks per suite, once. Standard selects 24, twice. Mixed allocates one third to dynamic tasks where available, Stable uses anchors, and Fresh uses dynamic tasks. Task/model ordering is seeded and recorded. Request counts include callability probes; probes are not scored as benchmark trials. No automatic generation retries occur. Unsupported provider parameters are visible errors instead of hidden request adaptations.
+
+Recommendations require at least 20 common distinct tasks with complete repeats, two repeats, at least 95% valid coverage for every candidate, and matching normalized request/harness conditions. Ties remain ties. This is an operational evidence rule, not a statistical confidence interval. Quick runs deliberately abstain. A provider's accepted request settings do not prove its internal sampling behavior; provider effective-parameter confirmation may be unavailable.
+
+Measured per-trial elapsed time includes application request/response overhead; cold loading may be included unless a provider supplies a separate load metric. Median is reported; p95 needs at least 20 valid observations. Synthetic fixtures have measured application timings but these are not real inference speed. Token counts stay null when absent and are not standardized across providers/tokenizers. Helm does not claim cost ceilings or universal efficiency rankings.
+
+Run provenance pins full generation/task snapshots, hashes, evaluator/scoring version 1.0, requested/effective parameter metadata, seed, adapter/harness and model identity snapshots, runtime, safe hardware metadata, timestamps, failures and retained recommendation policy evidence. Raw responses are excluded unless retention is explicitly enabled; public report exports omit them regardless. Catalog identity hashes cannot establish immutable server-side revisions when providers omit that information.
+
+The test fixture provider emits reference-derived synthetic answers and deliberately incorrect baseline answers. This is a deterministic application demonstration only. Report labels preserve that distinction. No published leaderboard or real model ranking is created by tests.

@@ -5,9 +5,26 @@
   "description": "Local-first, evidence-based model benchmarking TUI and CLI",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=24.12.0 <25" },
-  "bin": { "helm-eval": "dist/bin.js" },
-  "files": ["dist", "schemas", "benchmark-packs", "integrations/templates", "README.md", "LICENSE"],
+  "engines": {
+    "node": ">=24.12.0 <25"
+  },
+  "bin": {
+    "helm-eval": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "benchmark-packs",
+    "integrations/templates",
+    "docs/METHODOLOGY.md",
+    "docs/PROVIDERS.md",
+    "docs/SECURITY.md",
+    "docs/RELEASE_STATUS.md",
+    "docs/ADRS.md",
+    "docs/IMPORTED_PACK_README.md",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "dev": "tsx src/bin.ts",
     "build": "tsc -p tsconfig.build.json && node scripts/build-assets.mjs",
@@ -27,5 +44,21 @@
     "pack:check": "node scripts/pack-check.mjs",
     "smoke:tarball": "node scripts/smoke-tarball.mjs",
     "smoke:source": "node scripts/smoke-source.mjs"
+  },
+  "dependencies": {
+    "commander": "15.0.0",
+    "ink": "8.0.0",
+    "react": "19.3.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "24.19.1",
+    "@types/react": "19.3.0",
+    "ink-testing-library": "4.0.0",
+    "node-pty": "1.1.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
   }
 }

@@ -1,59 +1,116 @@
-# Helm — AI Engineering Development Pack v2
+# Helm
 
-**Helm** is a local-first, provider-agnostic model benchmarking and recommendation product. The first shipping product is a polished, interactive **terminal user interface (TUI)** with a fully scriptable/headless CLI. A floating native desktop GUI is a later release.
+A local-first model benchmarking application with an interactive terminal UI and a headless JSON CLI. Helm compares accessible models on curated, reproducible tasks and reports correctness, coverage, reliability, and latency separately.
 
-> This pack is a **specification, engineering rules and installable skill templates** — not an implemented Helm application, published npm package, or working slash-command integration. AI coding agents must verify every integration before reporting it as working.
+**Local development release:** `0.1.0`. The private package identity `@helm-local/helm-eval` is a local packaging placeholder. Nothing has been published to npm. The executable is `helm-eval`, avoiding Kubernetes Helm's `helm` command.
 
-## Read in this order in your FIRST Plan Mode session
+## Start
 
-1. `FIRST_PROMPT_PLAN_MODE.md`
-2. `SPEC/V1_REQUIREMENTS.md`
-3. `SPEC/ARCHITECTURE.md`
-4. `SPEC/CLI_UX_DESIGN.md`
-5. `SPEC/INSTALLATION_AND_HOST_INTEGRATION.md`
-6. `SPEC/BENCHMARKS_AND_UPDATES.md`
-7. `SPEC/PROVIDERS.md`
-8. `RULES/AGENT_WORKTREES.md`
-9. `RULES/CONTEXT_MEMORY_TOKENS.md`
-10. `RULES/TESTING_SECURITY.md`
-11. `ROADMAP.md`
-12. `ACCEPTANCE_CHECKLIST.md`
+Requires Node **24.12.0 or newer in the Node 24 release line** and npm. Production use needs no Python runtime.
 
-Other docs: `MIGRATION_AUDIT.md`, `REQUIREMENTS_TRACEABILITY.md`, `DECISIONS.md`, `REFERENCES.md`, `TOOLS_AND_COSTS.md`, `AGENTS.md`, `CLAUDE.md`, and `skills/` and `integrations/templates/`.
+```powershell
+npm ci
+npm run build
+npm run start
+```
 
-## V1 must deliver
+An interactive terminal opens the Ink TUI. To try it without a model server, API key, or GPU:
 
-- An **interactive TUI** on interactive terminals, with in-app quick overlays/dialogs, command palette, selectable model list, task prompt, progress and comparison results.
-- Headless CLI for CI, skills and scripts (especially machine-readable JSON; no ANSI/interactive prompts when non-TTY).
-- Accessible model discovery via **Ollama, LM Studio and OpenCode**; optional hosted OpenAI/Anthropic adapter boundaries with provider capability gates.
-- Benchmarks for coding, reasoning, instruction-following and structured output; correctness, reliability, latency, available token metrics and category-specific recommendations.
-- `ask` that **maps a natural-language workflow into curated, verifiable benchmark suites**; autonomous LLM-written benchmark creation is deferred to V2.
-- Stable/rotating task suites, versioned manifests, updates from a registry, immutable runs, offline cache, SQLite history, JSON export and diagnostics.
-- Both installation routes: **npm/npx** and **Git source clone**; project-local host integration installation for Claude Code (`/helm`) and OpenCode (`/helm`); Codex portable skill invoked as **`$helm`**.
-- Full automated test suite with no paid APIs; clear error states; all major command flows demoable using fake providers.
+```powershell
+npm run start -- --fixture --offline
+```
 
-## Brand and command naming
+Fixture models and results are explicitly labelled **synthetic**. They verify the application workflow and are not real model performance evidence.
 
-**Product:** Helm. **Provisional npm package:** `@YOUR_SCOPE/helm-eval`. **Provisional executable:** `helm-eval`.
+## Headless use
 
-Reason: the binary `helm` is already used by the Kubernetes package manager, and npm names are unverified. Rename the package/executable only after actual name/registry/command availability checks and ADR approval; keep the product brand Helm. A direct `helm` alias is **not** the default.
+Use `node dist/bin.js` when stdout must contain only JSON; `npm run start` adds npm's own script banner.
 
-## TUI vs host overlay
+```powershell
+node dist/bin.js doctor --json
+node dist/bin.js models --json
+node dist/bin.js ask "Python debugging with JSON extraction" --json
+node dist/bin.js benchmarks --offline --json
+```
 
-Inside Helm's own TUI, implement an accessible small overlay (the desired `/btw`-like experience). However, a skill `/helm` inside another agent's CLI **cannot add a native custom overlay** to the host's renderer. Claude/OpenCode skills can ask the host to invoke Helm **headlessly** and present compact results; for Helm's real interactive UI, launch it in a separate terminal/PTY. Do not claim otherwise. See host adapter spec.
+`ask` proposes curated suites. It makes no model call unless `--run` is provided. Unsupported workflows abstain; coding suites cover static/code-reading tasks rather than repository repair execution.
 
-## Stack decision
+A fully bounded offline demonstration:
 
-V1 favors **TypeScript + Node.js 24 LTS** to make `npx` and an Ink-based TUI genuinely simple. `node:sqlite` is a Node 24 release-candidate API, not a stable guarantee: hide it behind `ResultStore`, pin/test a supported minimum Node minor, and keep an escape hatch to an alternative free SQLite adapter if compatibility requires it. Do not add a mandatory Python runtime. Python may later implement isolated benchmark execution workers without becoming a CLI prerequisite.
+```powershell
+node dist/bin.js benchmark run coding structured --fixture --offline --json --model fixture/reference --model fixture/baseline --task-cap 12 --repeats 1 --timeout 1000 --max-requests 50 --yes
+node dist/bin.js history --json
+node dist/bin.js results latest --json
+node dist/bin.js results latest --format markdown --output report.md
+node dist/bin.js results latest --format html --output report.html
+```
 
-## Local-first, free-first
+Exports refuse to overwrite existing files. Results omit raw responses by default. Use `compare --runs idA,idB --json` for identical scheduled anchors under compatible conditions.
 
-TypeScript, Node.js, Git, SQLite, Vitest, Biome/ESLint or equivalent free lint+format, `tsc`, Ink/React, Zod and Playwright/PTY test tooling are free/open-source tools. Ollama and LM Studio offer local runtime workflows. Local hardware, downloads, hosted APIs, agent subscription/usage and CI minutes may still cost resources. Default tests must use fakes/mocks and require **no API key, GPU, external endpoint, or paid subscription**.
+Quick runs use 12 tasks per selected suite once and produce preliminary measurements. Standard runs use 24 twice. Recommendations require 20 common distinct tasks, two repeats, 95% valid coverage, and equivalent harness/request settings; ties remain ties. This policy is not a statistical confidence claim.
 
-## Not included in this ZIP
+## Providers and privacy
 
-The real npm package, application implementation, published registry, executable GUI and operative host plugins are **not yet built**. `integrations/templates/` contains blueprints and seed skill definitions to implement in V1; do not present templates as completed integrations.
+Ollama and LM Studio use configured loopback HTTP endpoints. Start their servers separately; Helm never pulls models automatically. `probe provider/model` explicitly tests callability. A catalog listing alone is not callability evidence.
 
-## Import and preview
+Direct OpenAI Responses and Anthropic Messages adapters require environment-variable API keys and `--allow-remote`. No remote benchmarking is implicit; paid/live calls are not part of the automated tests. Capability errors are reported rather than silently adapting prompts or settings. Some models reject temperature or output settings; use only compatible models. API credentials remain environment references and are never saved in config.
 
-See `DEV_SKILL_IMPORT.md` for Claude Code, Codex and OpenCode dev skill paths. `design/helm-cli-preview.html` is an optional browser-based clickable design mockup (not the running TUI).
+OpenCode has a separate harness boundary. Default discovery/execution subprocesses are disabled because safe plugin/config isolation has not been proven. The provider extension exposes an explicit catalog transport for audited native executables; this is not a claim of working live OpenCode benchmarking.
+
+`--offline` / `--local-only` disable registry and remote provider traffic while permitting configured loopback model servers. HTTP redirects are refused. No telemetry or generated-code execution exists.
+
+History/settings default to the OS application-data directory outside this checkout. `--data-dir <path>` isolates them. Full response retention is opt-in:
+
+```powershell
+node dist/bin.js config show --json
+node dist/bin.js config set retainResponses true --json
+```
+
+Setting retention does not automatically include raw responses in exports. The TUI settings screen supports persistent privacy/offline/update toggles; results offer JSON/Markdown/HTML export and paginated evidence.
+
+## Benchmark updates
+
+Four bundled suites contain 128 active original CC0 tasks: 24 anchors and 8 dynamic tasks per suite. Historical generations remain immutable. All evaluators are built-in, deterministic and data-driven.
+
+Production registry URL and Ed25519 public keys are intentionally unconfigured. Once an approved registry is configured, online TUI startup checks at most daily and automatically installs verified data. Headless runs never background-update; active runs remain pinned.
+
+```powershell
+node dist/bin.js update --check --json
+node dist/bin.js update --apply --json
+node dist/bin.js update --rollback reasoning-2026.10.0 --json
+```
+
+Data updates require trusted signatures, SHA-256 digests, schemas, immutable identities and bounded downloads. Application code updates separately through a new local package or future npm release.
+
+## Host integrations
+
+The installer supports project scope, dry-run/diff preview, explicit authorization, collision protection, backups, and owned-file uninstall:
+
+```powershell
+node dist/bin.js integrations list --json
+node dist/bin.js integrations install --host codex --scope project --dry-run --json
+node dist/bin.js integrations install --host codex --scope project --yes --json
+```
+
+Claude/OpenCode use `/helm`; Codex uses `$helm`. Templates invoke headless JSON commands and cannot inject host-native overlays. Host installation/invocation must be verified in the actual host before claiming live support.
+
+## Verify
+
+```powershell
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+npm run build
+npm run schemas:check
+npm run packs:validate
+npm run pack:check
+npm run smoke:tarball
+npm run smoke:source
+```
+
+Tests use isolated fixtures and require no API key, external endpoint, GPU, or paid provider. PTY tests use development-only native tooling. The CI workflow defines Windows/Linux/macOS jobs; local evidence is Windows only unless recorded otherwise.
+
+See [methodology](docs/METHODOLOGY.md), [provider setup](docs/PROVIDERS.md), [security and recovery](docs/SECURITY.md), [release status](docs/RELEASE_STATUS.md), and [architecture decisions](docs/ADRS.md). The original imported development-pack README is preserved in [docs/IMPORTED_PACK_README.md](docs/IMPORTED_PACK_README.md); the imported specs remain design references, while current code/tests and ADR amendments describe implemented behavior.
+
+Application code: MIT. Benchmark data: CC0-1.0 with per-task provenance. Public package scope, repository URL, production registry/signing keys, live providers/hosts and cross-platform release evidence remain release gates.

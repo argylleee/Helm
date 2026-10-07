@@ -121,6 +121,7 @@ function handle(operation: string, value: unknown): unknown {
     db.close();
     return;
   }
+  if (operation === "recoverInterrupted" && readonly) return 0;
   writable();
   if (operation === "recordRecommendation") {
     const { runId, recommendation } = value as {

@@ -352,12 +352,9 @@ export class HttpProvider implements ModelProvider {
         requestId: typeof data.id === "string" ? data.id : undefined,
         parameters: {
           requested,
-          effective: {
-            ...requested,
-            temperature: request.temperature ?? "provider-default",
-            tools: false,
-          },
-          effectiveSource: "request-accepted; provider did not echo sampling settings",
+          effective: null,
+          effectiveSource: "unknown; provider did not echo sampling settings",
+          accepted: { ...requested, tools: false },
           unsupported: [],
           auxiliaryUsage: {
             cacheReadTokens: count(usage.cache_read_input_tokens, this.id),

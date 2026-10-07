@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "dataDir": {
+      "type": "string"
+    },
+    "offline": {
+      "type": "boolean"
+    },
+    "retainResponses": {
+      "type": "boolean"
+    },
+    "reducedMotion": {
+      "type": "boolean"
+    },
+    "updateIntervalHours": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 8760
+    },
+    "autoUpdate": {
+      "type": "boolean"
+    },
+    "ollamaUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "lmstudioUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "lmstudioKeyEnv": {
+      "type": "string"
+    },
+    "openaiKeyEnv": {
+      "type": "string"
+    },
+    "anthropicKeyEnv": {
+      "type": "string"
+    },
+    "registryUrl": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "registryKeys": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "dataDir",
+    "offline",
+    "retainResponses",
+    "reducedMotion",
+    "updateIntervalHours",
+    "autoUpdate",
+    "ollamaUrl",
+    "lmstudioUrl",
+    "lmstudioKeyEnv",
+    "openaiKeyEnv",
+    "anthropicKeyEnv",
+    "registryUrl",
+    "registryKeys"
+  ],
+  "additionalProperties": false
+}
