@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.worktrees/
+tmp/
+*.tgz
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+*.log
