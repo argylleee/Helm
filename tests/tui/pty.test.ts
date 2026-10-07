@@ -33,7 +33,9 @@ it("PTY lifecycle handles keyboard, resize, plain output and Ctrl+C cleanup", as
     terminal.write("/");
     await waitFor("Command palette");
     terminal.write("help");
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    // Wait for the rendered filter, rather than assuming React committed it
+    // before a fixed delay on a loaded ConPTY host.
+    await waitFor("Command palette / help");
     terminal.write("\r");
     await waitFor("HELM / help");
     terminal.write("\u0003");

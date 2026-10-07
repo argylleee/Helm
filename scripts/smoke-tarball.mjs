@@ -33,6 +33,24 @@ call(
 const binary = join(consumer, "node_modules", "@helm-local", "helm-eval", "dist", "bin.js");
 if (!(await readFile(binary, "utf8")).startsWith("#!/usr/bin/env node"))
   throw new Error("Missing executable shebang");
+const shim = call(
+  [
+    "exec",
+    "--offline",
+    "--no",
+    "--",
+    "helm-eval",
+    "benchmarks",
+    "--fixture",
+    "--offline",
+    "--json",
+    "--data-dir",
+    join(root, "data"),
+  ],
+  consumer,
+);
+if (JSON.parse(shim).data.length !== 4)
+  throw new Error("Installed helm-eval executable did not load its bundled suites");
 const result = spawnSync(
   process.execPath,
   [binary, "benchmarks", "--fixture", "--offline", "--json", "--data-dir", join(root, "data")],
