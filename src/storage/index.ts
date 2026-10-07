@@ -1,8 +1,13 @@
 import { existsSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 import { HelmError } from "../domain/errors.js";
-import type { Generation, ResultStore, RunRecord, Trial } from "../domain/contracts.js";
-import { generationSchema, runSchema, trialSchema } from "../domain/schemas.js";
+import type { Generation, ResultStore, RunRecord, Trial, Report } from "../domain/contracts.js";
+import {
+  generationSchema,
+  runSchema,
+  trialSchema,
+  recommendationSchema,
+} from "../domain/schemas.js";
 
 /** All SQLite access is serialized in a dedicated worker. */
 export class SqliteStore implements ResultStore {
@@ -87,6 +92,22 @@ export class SqliteStore implements ResultStore {
   }
   async recoverInterrupted(): Promise<number> {
     return (await this.call("recoverInterrupted")) as number;
+  }
+  async recordRecommendation(
+    runId: string,
+    recommendation: Report["recommendation"],
+  ): Promise<void> {
+    await this.call("recordRecommendation", {
+      runId,
+      recommendation: recommendationSchema.parse(recommendation),
+    });
+  }
+  async getRecommendation(
+    runId: string,
+    policyVersion: string,
+  ): Promise<Report["recommendation"] | null> {
+    const result = await this.call("getRecommendation", { runId, policyVersion });
+    return result === null ? null : recommendationSchema.parse(result);
   }
   async saveRegistry(release: number, generations: Generation[]): Promise<void> {
     if (!Number.isInteger(release) || release < 0)

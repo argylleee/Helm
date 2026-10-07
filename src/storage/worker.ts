@@ -3,7 +3,7 @@ import { dirname } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { DatabaseSync, backup } from "node:sqlite";
 import { parentPort, workerData } from "node:worker_threads";
-import type { Generation, RunRecord, Trial } from "../domain/contracts.js";
+import type { Generation, RunRecord, Trial, Report } from "../domain/contracts.js";
 
 const port = parentPort!;
 const owner = randomUUID();
@@ -103,6 +103,13 @@ async function initialize(): Promise<void> {
 }
 function handle(operation: string, value: unknown): unknown {
   if (operation === "getRun") return getRun(value as string);
+  if (operation === "getRecommendation") {
+    const { runId, policyVersion } = value as { runId: string; policyVersion: string };
+    const row = db
+      .prepare("SELECT evidence FROM recommendations WHERE run_id=? AND policy_version=?")
+      .get(runId, policyVersion);
+    return row ? JSON.parse(row.evidence as string) : null;
+  }
   if (operation === "listRuns")
     return db
       .prepare("SELECT id FROM runs ORDER BY created_at DESC,id DESC LIMIT ?")
@@ -115,6 +122,31 @@ function handle(operation: string, value: unknown): unknown {
     return;
   }
   writable();
+  if (operation === "recordRecommendation") {
+    const { runId, recommendation } = value as {
+      runId: string;
+      recommendation: Report["recommendation"];
+    };
+    transaction(() => {
+      const run = db.prepare("SELECT status FROM runs WHERE id=?").get(runId);
+      if (!run || run.status === "running")
+        throw new Error("Recommendation requires a finalized run.");
+      const previous = db
+        .prepare("SELECT evidence FROM recommendations WHERE run_id=? AND policy_version=?")
+        .get(runId, recommendation.policyVersion);
+      if (previous) {
+        if (previous.evidence !== json(recommendation))
+          throw new Error("Immutable recommendation already exists with different evidence.");
+        return;
+      }
+      db.prepare("INSERT INTO recommendations VALUES(?,?,?)").run(
+        runId,
+        recommendation.policyVersion,
+        json(recommendation),
+      );
+    });
+    return;
+  }
   if (operation === "beginRun") {
     const run = value as RunRecord;
     if (run.status !== "running" || run.trials.length)
@@ -257,7 +289,7 @@ port.on("message", (message: { id: number; operation: string; value: unknown }) 
     } catch (error) {
       const known =
         error instanceof Error &&
-        /^(This database uses|Immutable generation|New runs must|Trial requires|Trial task|Only an owned|Run definitions)/.test(
+        /^(This database uses|Immutable generation|Immutable recommendation|Recommendation requires|New runs must|Trial requires|Trial task|Only an owned|Run definitions)/.test(
           error.message,
         );
       port.postMessage({
