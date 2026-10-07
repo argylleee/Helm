@@ -1,0 +1,733 @@
+{
+  "schemaVersion": "1.0",
+  "id": "structured-2026.10.0",
+  "suite": "structured",
+  "version": 1,
+  "createdAt": "2026-10-07T00:00:00.000Z",
+  "scoringVersion": "1.0",
+  "tasks": [
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-01",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a person named Ada with age 36 using keys name and age.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "name": "Ada",
+          "age": 36
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"name\":\"Ada\",\"age\":36}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-02",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a completed task using key done set to true.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "done": true
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"done\":true}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-03",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent an unavailable value using key value set to null.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "value": null
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"value\":null}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-04",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent Paris and France using keys city and country.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "city": "Paris",
+          "country": "France"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"city\":\"Paris\",\"country\":\"France\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-05",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a rectangle width 4 and height 5 using those keys.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "width": 4,
+          "height": 5
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"width\":4,\"height\":5}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-06",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent an inactive account using key active set to false.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "active": false
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"active\":false}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-07",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent HTTP status 200 and message OK using keys status and message.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "status": 200,
+          "message": "OK"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"status\":200,\"message\":\"OK\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-08",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a price 12.5 in USD using keys amount and currency.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "amount": 12.5,
+          "currency": "USD"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"amount\":12.5,\"currency\":\"USD\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-09",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a count of zero using key count.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "count": 0
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"count\":0}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-10",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a book title Dune and author Frank Herbert using title and author.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "title": "Dune",
+          "author": "Frank Herbert"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"title\":\"Dune\",\"author\":\"Frank Herbert\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-11",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent north as key direction and 3 as key distance.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "direction": "north",
+          "distance": 3
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"direction\":\"north\",\"distance\":3}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-12",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a valid result using valid:true and error:null.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "valid": true,
+          "error": null
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"valid\":true,\"error\":null}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-13",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent temperature minus 5 using key temperature.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "temperature": -5
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"temperature\":-5}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-14",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent an ID as the STRING 007 using key id.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "id": "007"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"id\":\"007\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-15",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent an empty string using key text.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "text": ""
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"text\":\"\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-16",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a weight of 2.75 kg using keys weight and unit.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "weight": 2.75,
+          "unit": "kg"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"weight\":2.75,\"unit\":\"kg\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-17",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a user with role reader and verified false using role and verified.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "role": "reader",
+          "verified": false
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"role\":\"reader\",\"verified\":false}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-18",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a fraction one half numerically using key fraction.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "fraction": 0.5
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"fraction\":0.5}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-19",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent date 2026-01-02 as a string using key date.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "date": "2026-01-02"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"date\":\"2026-01-02\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-20",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a flag named dryRun set to true.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "dryRun": true
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"dryRun\":true}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-21",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent two operands 6 and 7 and their product using keys a,b,product.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "a": 6,
+          "b": 7,
+          "product": 42
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"a\":6,\"b\":7,\"product\":42}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-22",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent one kilometer in meters using key meters.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "meters": 1000
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"meters\":1000}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-23",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent no parent with key parent set to null.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "parent": null
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"parent\":null}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-24",
+      "version": "1.0",
+      "category": "structured",
+      "role": "anchor",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent the English greeting Hello using key greeting.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "greeting": "Hello"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"greeting\":\"Hello\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-25",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a point at x=3 and y=-2 using keys x and y.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "x": 3,
+          "y": -2
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"x\":3,\"y\":-2}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-26",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a file readme.txt of size 128 using name and bytes.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "name": "readme.txt",
+          "bytes": 128
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"name\":\"readme.txt\",\"bytes\":128}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-27",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a timeout of 60 seconds using key timeoutSeconds.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "timeoutSeconds": 60
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"timeoutSeconds\":60}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-28",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent an ordered position first as key position and index zero as key index.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "position": "first",
+          "index": 0
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"position\":\"first\",\"index\":0}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-29",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a light with color red and enabled true using color and enabled.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "color": "red",
+          "enabled": true
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"color\":\"red\",\"enabled\":true}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-30",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent version 1.0 as a STRING using key version.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "version": "1.0"
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"version\":\"1.0\"}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-31",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent a denominator 4 and numerator 1 using numerator and denominator.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "numerator": 1,
+          "denominator": 4
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"numerator\":1,\"denominator\":4}."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "structured-32",
+      "version": "1.0",
+      "category": "structured",
+      "role": "dynamic",
+      "prompt": "Return only a JSON object with exactly the requested keys and values. Represent service helm with healthy true using service and healthy.",
+      "evaluator": {
+        "type": "json",
+        "expected": {
+          "service": "helm",
+          "healthy": true
+        },
+        "allowExtra": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Expected object is the literal translation: {\"service\":\"helm\",\"healthy\":true}."
+      }
+    }
+  ],
+  "digest": "16af323235a281a083c6de730a1ef66aeca2cb8230d9bd925da5f18f83fb2ee7"
+}

@@ -1,0 +1,651 @@
+{
+  "schemaVersion": "1.0",
+  "id": "coding-2026.10.0",
+  "suite": "coding",
+  "version": 1,
+  "createdAt": "2026-10-07T00:00:00.000Z",
+  "scoringVersion": "1.0",
+  "tasks": [
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-01",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\ntypeof null",
+      "evaluator": {
+        "type": "exact",
+        "expected": "object",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "JavaScript defines null as a primitive whose typeof tag is object."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-02",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[1,2,3].slice(1).join(\",\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "2,3",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "slice begins at index 1 and join inserts commas."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-03",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[1,2,3].map(x => x * 2).join(\",\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "2,4,6",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "map preserves order and doubles each element."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-04",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[1,2,3].filter(x => x > 1).length",
+      "evaluator": {
+        "type": "exact",
+        "expected": "2",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The elements 2 and 3 survive the predicate."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-05",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[2,3,4].reduce((s,x) => s+x, 0)",
+      "evaluator": {
+        "type": "exact",
+        "expected": "9",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Left accumulation computes 0+2+3+4."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-06",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nnew Set([1,1,2]).size",
+      "evaluator": {
+        "type": "exact",
+        "expected": "2",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Sets keep distinct values 1 and 2."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-07",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nNumber.isNaN(\"not a number\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "false",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Number.isNaN does not coerce strings."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-08",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nObject.keys({a:1,b:2}).length",
+      "evaluator": {
+        "type": "exact",
+        "expected": "2",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Two own enumerable keys are present."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-09",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n\"hello\".substring(1,4)",
+      "evaluator": {
+        "type": "exact",
+        "expected": "ell",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "substring includes index 1 and excludes index 4."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-10",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n\"abc\".includes(\"b\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "true",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "b occurs in abc."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-11",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n2 ** 3",
+      "evaluator": {
+        "type": "exact",
+        "expected": "8",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exponentiation computes two cubed."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-12",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n5 % 2",
+      "evaluator": {
+        "type": "exact",
+        "expected": "1",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Integer remainder is 1."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-13",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nBoolean([])",
+      "evaluator": {
+        "type": "exact",
+        "expected": "true",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Array objects are truthy."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-14",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n0 ?? 7",
+      "evaluator": {
+        "type": "exact",
+        "expected": "0",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Nullish coalescing only replaces null and undefined."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-15",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n0 || 7",
+      "evaluator": {
+        "type": "exact",
+        "expected": "7",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Logical OR uses the right operand for falsy zero."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-16",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[10,2,1].sort().join(\",\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "1,10,2",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Default sort compares string representations."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-17",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nArray.isArray({0:\"x\",length:1})",
+      "evaluator": {
+        "type": "exact",
+        "expected": "false",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "An array-like object is not an Array."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-18",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n\"a-b-c\".split(\"-\").length",
+      "evaluator": {
+        "type": "exact",
+        "expected": "3",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Splitting at two separators yields three fields."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-19",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nMath.floor(-1.2)",
+      "evaluator": {
+        "type": "exact",
+        "expected": "-2",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Floor rounds toward negative infinity."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-20",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[1,2].concat([3]).length",
+      "evaluator": {
+        "type": "exact",
+        "expected": "3",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "concat combines three elements."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-21",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nObject.hasOwn({x:undefined},\"x\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "true",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Own-key existence does not require a defined value."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-22",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[1,2,3].every(x => x > 0)",
+      "evaluator": {
+        "type": "exact",
+        "expected": "true",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "All three entries are positive."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-23",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[1,2,3].some(x => x > 2)",
+      "evaluator": {
+        "type": "exact",
+        "expected": "true",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The entry 3 satisfies the predicate."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-24",
+      "version": "1.0",
+      "category": "coding",
+      "role": "anchor",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n\"7\" === 7",
+      "evaluator": {
+        "type": "exact",
+        "expected": "false",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Strict equality compares types without coercion."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-25",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[\"a\",\"b\",\"c\"].at(-1)",
+      "evaluator": {
+        "type": "exact",
+        "expected": "c",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Negative one accesses the last element."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-26",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n\" hi \".trim()",
+      "evaluator": {
+        "type": "exact",
+        "expected": "hi",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "trim removes surrounding whitespace."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-27",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[1,[2,3]].flat().length",
+      "evaluator": {
+        "type": "exact",
+        "expected": "3",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "One level of flattening yields three entries."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-28",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nJSON.parse(\"{\\\"ok\\\":true}\").ok",
+      "evaluator": {
+        "type": "exact",
+        "expected": "true",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The JSON boolean is parsed as true."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-29",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nObject.entries({a:1}).length",
+      "evaluator": {
+        "type": "exact",
+        "expected": "1",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "One enumerable key/value pair exists."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-30",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\nMath.max(3,9,4)",
+      "evaluator": {
+        "type": "exact",
+        "expected": "9",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "9 is the largest argument."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-31",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n\"abcd\".startsWith(\"ab\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "true",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The requested prefix matches."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "coding-32",
+      "version": "1.0",
+      "category": "coding",
+      "role": "dynamic",
+      "prompt": "In JavaScript, what value does this expression produce? Return only the value without quotes or explanation.\n[\"x\",\"y\"].indexOf(\"z\")",
+      "evaluator": {
+        "type": "exact",
+        "expected": "-1",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "indexOf returns -1 for a missing value."
+      }
+    }
+  ],
+  "digest": "ade49e4009b229b5ebe6dd7c7751453f02a18706f5f429670a757ce9c7700bf4"
+}

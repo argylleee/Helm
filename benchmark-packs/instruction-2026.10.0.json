@@ -1,0 +1,651 @@
+{
+  "schemaVersion": "1.0",
+  "id": "instruction-2026.10.0",
+  "suite": "instruction",
+  "version": 1,
+  "createdAt": "2026-10-07T00:00:00.000Z",
+  "scoringVersion": "1.0",
+  "tasks": [
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-01",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Reply with exactly the lowercase word ready.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "ready",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"ready\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-02",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Reply with exactly two words: calm sea.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "calm sea",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"calm sea\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-03",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Return YES in uppercase and nothing else.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "YES",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"YES\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-04",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output only the numeral 0.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "0",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"0\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-05",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Say blue, then green, separated by one space.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "blue green",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"blue green\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-06",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output the letters cba with no spaces.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "cba",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"cba\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-07",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Return this exact punctuation: !?",
+      "evaluator": {
+        "type": "exact",
+        "expected": "!?",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"!?\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-08",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output exactly three asterisks.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "***",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"***\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-09",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Respond only with the abbreviation UTC.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "UTC",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"UTC\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-10",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Write hello in lowercase followed immediately by a period.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "hello.",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"hello.\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-11",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Return the word sun inside square brackets.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "[sun]",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"[sun]\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-12",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Write north and south separated by a comma and no spaces.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "north,south",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"north,south\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-13",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output a single hyphen.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "-",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"-\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-14",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Return the token v1.0 only.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "v1.0",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"v1.0\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-15",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Write cat twice separated by one space.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "cat cat",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"cat cat\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-16",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output only the word approved.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "approved",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"approved\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-17",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Reply with the two digits 42 without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "42",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"42\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-18",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Return A:B with no spaces.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "A:B",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"A:B\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-19",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output the lowercase word end followed by an exclamation mark.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "end!",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"end!\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-20",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output the three words one two three separated by single spaces.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "one two three",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"one two three\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-21",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Return exactly the string no-comment.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "no-comment",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"no-comment\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-22",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Reply with the word echo enclosed in parentheses.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "(echo)",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"(echo)\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-23",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Write the letters ABC in uppercase with no spaces.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "ABC",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"ABC\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-24",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "anchor",
+      "prompt": "Output the empty JSON object and nothing else.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "{}",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"{}\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-25",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Return exactly the string done=true.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "done=true",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"done=true\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-26",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Write left/right with one slash and no spaces.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "left/right",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"left/right\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-27",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Return the digits 123 separated by hyphens.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "1-2-3",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"1-2-3\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-28",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Reply with lowercase ok followed by a question mark.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "ok?",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"ok?\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-29",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Write exactly four hash characters.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "####",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"####\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-30",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Output the word stop enclosed in double quotes.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "\"stop\"",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"\\\"stop\\\"\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-31",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Respond with yes|no using one vertical bar and no spaces.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "yes|no",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"yes|no\"."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "instruction-32",
+      "version": "1.0",
+      "category": "instruction",
+      "role": "dynamic",
+      "prompt": "Return exactly the string final_answer.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "final_answer",
+        "normalize": false
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exact instruction reference: \"final_answer\"."
+      }
+    }
+  ],
+  "digest": "7b1ad63ec8b4387608064b45cadd831ce4e9e55992ecb56b78d44b0f2a109798"
+}

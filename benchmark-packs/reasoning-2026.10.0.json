@@ -1,0 +1,651 @@
+{
+  "schemaVersion": "1.0",
+  "id": "reasoning-2026.10.0",
+  "suite": "reasoning",
+  "version": 1,
+  "createdAt": "2026-10-07T00:00:00.000Z",
+  "scoringVersion": "1.0",
+  "tasks": [
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-01",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A box has 5 red and 3 blue balls. What is the total number of balls? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "8",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "5+3=8."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-02",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A train leaves at 09:15 and travels for 45 minutes. Give its arrival time in HH:MM. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "10:00",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "45 minutes after 09:15 is 10:00."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-03",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "All ravens are birds. Rook is a raven. Is Rook necessarily a bird? Answer yes or no. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "yes",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Universal inclusion and membership imply bird membership."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-04",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "Three people each shake hands with every other person once. How many handshakes occur? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "3",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The unordered pairs are AB, AC, BC."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-05",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "Continue the sequence 2, 4, 8, 16 with the next term. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "32",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The specified sequence doubles at each step."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-06",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A rectangle is 7 units wide and 3 units tall. Give its area. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "21",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Area is width times height."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-07",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A rectangle is 7 units wide and 3 units tall. Give its perimeter. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "20",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Perimeter is twice the sum of side lengths."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-08",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "Which is larger: 3/4 or 2/3? Return the larger fraction. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "3/4",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Cross products are 9 and 8."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-09",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "You move 4 steps north, 4 east, and 4 south. In which direction from your start are you? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "east",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "North and south displacements cancel."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-10",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A bag contains 1 red and 3 blue counters. Give the probability of red as a reduced fraction. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "1/4",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "One of four equiprobable counters is red."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-11",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "If A comes before B and B comes before C, which letter comes first? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "A",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The order is A,B,C."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-12",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A $40 item is discounted by 25%. Give its new price as a number without currency. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "30",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The discount is 10, leaving 30."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-13",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A meeting starts Monday and repeats every 7 days. Which weekday is its next meeting? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "Monday",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "A week preserves the weekday."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-14",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "Which integer is missing: 10, 20, __, 40, 50? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "30",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The progression increases by 10."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-15",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "You have 12 cookies and distribute them equally to 4 people. How many does each get? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "3",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "12 divided by 4 equals 3."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-16",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "Only one of A and B is true. A is false. Is B true? Answer yes or no. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "yes",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Exclusive alternatives force B true."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-17",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A cube has how many faces? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "6",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "A cube has six square faces."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-18",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "What is the median of 1, 4, 9? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "4",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The middle ordered observation is 4."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-19",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "What is the mean of 2, 4, 6? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "4",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The sum 12 divided by count 3 gives 4."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-20",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A clock reads 23:30. What time is it 90 minutes later in HH:MM? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "01:00",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Midnight rollover followed by 60 minutes."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-21",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "There are 6 chairs in each of 5 rows. Two chairs are removed. How many remain? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "28",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "6*5-2=28."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-22",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A number plus 7 equals 19. What is the number? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "12",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Subtract 7 from both sides."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-23",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "What is the least common multiple of 4 and 6? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "12",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "12 is the smallest positive common multiple."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-24",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "anchor",
+      "prompt": "A fair coin is flipped twice. Give the probability of two heads as a reduced fraction. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "1/4",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "HH is one of four equal ordered outcomes."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-25",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "How many distinct orderings are possible for three distinct cards? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "6",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "3 factorial equals 6."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-26",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "A car travels 120 kilometers in 2 hours at constant speed. Give its speed in km/h as a number. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "60",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Speed is distance divided by duration."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-27",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "A triangle has angles 50 and 60 degrees. Give its third angle in degrees as a number. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "70",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Angles total 180; subtract 110."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-28",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "There are 20 students; 12 study French, 10 study Spanish, and 5 study both. How many study neither? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "3",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "The union is 12+10-5=17, leaving 3."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-29",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "Some cats are black. Does it follow that all cats are black? Answer yes or no. Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "no",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "An existential statement does not imply a universal one."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-30",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "A shelf has 5 books. You insert one between each neighboring pair. How many books are now on the shelf? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "9",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "There are four gaps, so add four books."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-31",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "What is the greatest common divisor of 18 and 24? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "6",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "Both factor by 6; no greater common factor exists."
+      }
+    },
+    {
+      "schemaVersion": "1.0",
+      "id": "reasoning-32",
+      "version": "1.0",
+      "category": "reasoning",
+      "role": "dynamic",
+      "prompt": "A ticket costs 3 units. You pay 20 units for 4 tickets. How much change do you receive? Return only the answer without explanation.",
+      "evaluator": {
+        "type": "exact",
+        "expected": "8",
+        "normalize": true
+      },
+      "evaluatorVersion": "1.0",
+      "weight": 1,
+      "provenance": {
+        "source": "Helm original curated fixture, 2026-10-07",
+        "license": "CC0-1.0",
+        "reference": "20-4*3=8."
+      }
+    }
+  ],
+  "digest": "9ff9c60fa7f7c57626cab96c5703c8748b7365665b6226ddc40d4c696ac06965"
+}
