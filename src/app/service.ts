@@ -37,6 +37,13 @@ export class HelmService {
   get demo(): boolean {
     return this.fixture;
   }
+  get platform(): "codex" | "direct" | "fixture" {
+    return this.fixture
+      ? "fixture"
+      : this.providers.some((provider) => provider.id === "codex")
+        ? "codex"
+        : "direct";
+  }
   private initialize() {
     this.ready ??= this.store.initialize().then(async () => {
       await this.store.recoverInterrupted();
@@ -82,7 +89,13 @@ export class HelmService {
           : providerId === "lmstudio"
             ? new URL(this.config.lmstudioUrl).hostname === "127.0.0.1"
             : false,
-        providerId === "opencode" ? "opencode-harness" : this.fixture ? "fixture" : "direct",
+        providerId === "codex"
+          ? "codex-harness"
+          : providerId === "opencode"
+            ? "opencode-harness"
+            : this.fixture
+              ? "fixture"
+              : "direct",
       );
     const result = await provider.probe(model, signal);
     this.cachedModels = [
@@ -114,6 +127,12 @@ export class HelmService {
       const modelId = key.slice(split + 1);
       if (split < 1 || !modelId || !this.providers.some((adapter) => adapter.id === provider))
         throw new HelmError("InvalidInput", `Unknown provider or invalid model selection: ${key}`);
+      if (provider === "codex")
+        throw new HelmError(
+          "ModelCatalogOnly",
+          "Codex platform discovery is available; benchmark execution is not enabled until its isolated harness is verified.",
+          { provider },
+        );
       const localUrl =
         provider === "ollama"
           ? this.config.ollamaUrl
@@ -130,7 +149,13 @@ export class HelmService {
         modelId,
         { modelId },
         isLocal,
-        provider === "opencode" ? "opencode-harness" : this.fixture ? "fixture" : "direct",
+        provider === "codex"
+          ? "codex-harness"
+          : provider === "opencode"
+            ? "opencode-harness"
+            : this.fixture
+              ? "fixture"
+              : "direct",
       );
     });
     return planRun(generations, models, options);
@@ -143,7 +168,10 @@ export class HelmService {
     await this.initialize();
     const adapters = this.fixture
       ? this.providers
-      : createProviders(this.config, { allowRemote: plan.options.allowRemote });
+      : createProviders(this.config, {
+          allowRemote: plan.options.allowRemote,
+          platform: this.providers.some((provider) => provider.id === "codex") ? "codex" : "direct",
+        });
     const run = await executeRun(
       plan,
       adapters,
@@ -328,7 +356,7 @@ export class HelmService {
 }
 export async function createService(
   config: Config,
-  options: { fixture?: boolean; allowRemote?: boolean } = {},
+  options: { fixture?: boolean; allowRemote?: boolean; platform?: "codex" | "direct" } = {},
 ): Promise<HelmService> {
   const registry = new LocalRegistry(config);
   const providers = options.fixture
@@ -349,7 +377,7 @@ export async function createService(
           ["reference", "baseline"],
         ),
       ]
-    : createProviders(config, { allowRemote: options.allowRemote });
+    : createProviders(config, { allowRemote: options.allowRemote, platform: options.platform });
   const fixtureTasks = options.fixture
     ? (await registry.list()).flatMap((generation) => generation.tasks)
     : [];

@@ -80,7 +80,7 @@ function service(): TuiService {
           status: "insufficient_evidence",
           winners: [],
           commonTasks: 0,
-          reason: "Synthetic fixture; insufficient evidence",
+          reason: "Synthetic fixture; more evidence",
           criterion: "correctness",
           excludedTrials: 0,
         },
@@ -121,12 +121,11 @@ describe("TUI state and keyboard contracts", () => {
     await pause();
     instance.stdin.write("\r");
     await pause();
-    expect(instance.lastFrame()).toContain("HELM / benchmarks");
+    expect(instance.lastFrame()).toContain("Choose a benchmark");
     instance.stdin.write("\r");
-    await pause();
+    await vi.waitFor(() => expect(instance.lastFrame()).toContain("Synthetic fixture"));
     instance.stdin.write("\r");
-    await pause();
-    expect(instance.lastFrame()).toContain("Enter: start benchmark");
+    await vi.waitFor(() => expect(instance.lastFrame()).toContain("Enter start"));
     expect(instance.lastFrame()).not.toContain("maxRequests:");
     expect(stub.run).not.toHaveBeenCalled();
     instance.stdin.write("\r");
@@ -148,23 +147,23 @@ describe("TUI state and keyboard contracts", () => {
     instance.stdin.write("/benchmark");
     instance.stdin.write("\r");
     await pause();
-    expect(instance.lastFrame()).toContain("HELM / benchmarks");
+    expect(instance.lastFrame()).toContain("Choose a benchmark");
     instance.stdin.write("\u001b");
     await pause();
     instance.stdin.write("/config");
     instance.stdin.write("\r");
     await pause();
-    expect(instance.lastFrame()).toContain("persist toggle");
+    expect(instance.lastFrame()).toContain("Enter or Space");
     instance.stdin.write("\r");
     await pause();
     expect(stub.configure).toHaveBeenCalledWith({ offline: false });
-    expect(instance.lastFrame()).toContain("offline: false");
+    expect(instance.lastFrame()).toContain("Local-only mode: Off");
     instance.stdin.write("\u001b");
     await pause();
     instance.stdin.write("/helm");
     instance.stdin.write("\r");
     await pause();
-    expect(instance.lastFrame()).toContain("HELM / home");
+    expect(instance.lastFrame()).toContain("Compare models for your task");
   });
   it("exports reports through service and paginates all retained evidence", async () => {
     const stub = service();
@@ -236,13 +235,13 @@ describe("TUI state and keyboard contracts", () => {
     expect(instance.lastFrame()).not.toContain("Synthetic fixture");
     instance.stdin.write(" ");
     await pause();
-    expect(instance.lastFrame()).toContain("Selected 1/8");
+    expect(instance.lastFrame()).toContain("1 selected");
   });
   it("renders responsive, plain, offline home without fabricated metrics", () => {
     for (const width of [100, 70, 40]) {
       const { instance } = mount(service(), width);
       const frame = instance.lastFrame()!;
-      expect(frame).toContain("HELM / home");
+      expect(frame).toContain("Compare models for your task");
       expect(frame).toContain("OFFLINE");
       expect(frame).not.toContain("89%");
       expect(frame).not.toContain("\u001b[");
@@ -259,7 +258,7 @@ describe("TUI state and keyboard contracts", () => {
     expect(instance.lastFrame()).toContain("/doctor");
     instance.stdin.write("\u001b");
     await pause();
-    expect(instance.lastFrame()).toContain("HELM / home");
+    expect(instance.lastFrame()).toContain("Compare models for your task");
     expect(instance.lastFrame()).not.toContain("Command palette");
   });
   it("routes proposal, model selection and explicit reviewed run through the service", async () => {
@@ -277,7 +276,7 @@ describe("TUI state and keyboard contracts", () => {
     await pause();
     instance.stdin.write("\r");
     await pause();
-    expect(instance.lastFrame()).toContain("Run review");
+    expect(instance.lastFrame()).toContain("Review benchmark");
     expect(stub.run).not.toHaveBeenCalled();
     for (let i = 0; i < 9; i++) {
       instance.stdin.write("\t");
@@ -286,8 +285,10 @@ describe("TUI state and keyboard contracts", () => {
     instance.stdin.write("\r");
     await pause();
     expect(stub.run).toHaveBeenCalledTimes(1);
+    instance.stdin.write("d");
+    await pause();
     expect(instance.lastFrame()).toContain("synthetic-run");
-    expect(instance.lastFrame()).toContain("insufficient evidence");
+    expect(instance.lastFrame()).toContain("more evidence");
   });
   it("shows no models and safe provider errors", async () => {
     const stub = service();
@@ -302,6 +303,24 @@ describe("TUI state and keyboard contracts", () => {
     await pause();
     expect(instance.lastFrame()).toContain("No models discovered");
     expect(instance.lastFrame()).toContain("Local server offline");
+  });
+  it("keeps long platform names on one line in a narrow model list", async () => {
+    const stub = service();
+    stub.models = vi.fn(async () => ({
+      models: [{ ...model, displayName: "A".repeat(200) }],
+      warnings: [],
+    }));
+    const { instance } = mount(stub, 40);
+    await pause();
+    instance.stdin.write("/");
+    await pause();
+    instance.stdin.write("models");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    const frame = instance.lastFrame()!;
+    expect(frame.split("\n").filter((line) => line.includes("AAAA"))).toHaveLength(1);
+    expect(frame).toContain("Esc back");
   });
   it("prevents selection of catalog-only harness models", async () => {
     const stub = service();
@@ -321,7 +340,9 @@ describe("TUI state and keyboard contracts", () => {
     await pause();
     instance.stdin.write(" ");
     await pause();
-    expect(instance.lastFrame()).toContain("Catalog-only harnesses remain gated");
+    expect(instance.lastFrame()?.replace(/\s+/g, " ")).toContain(
+      "Catalog-only harnesses remain gated",
+    );
     expect(stub.plan).not.toHaveBeenCalled();
     instance.stdin.write("\r");
     await pause();
@@ -330,7 +351,14 @@ describe("TUI state and keyboard contracts", () => {
   it("sanitizes terminal escape sequences in untrusted model identities", async () => {
     const stub = service();
     stub.models = vi.fn(async () => ({
-      models: [{ ...model, modelId: "evil\u001b[2Jname", harness: "direct" as const }],
+      models: [
+        {
+          ...model,
+          modelId: "evil\u001b[2Jname",
+          displayName: "evil\u001b[2Jname",
+          harness: "direct" as const,
+        },
+      ],
       warnings: [],
     }));
     const { instance } = mount(stub);

@@ -1,4 +1,4 @@
-import { Command, CommanderError } from "commander";
+import { Command, CommanderError, Option } from "commander";
 import { writeFile, mkdir, lstat } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,7 @@ import { configSchema, runOptionsSchema } from "../domain/schemas.js";
 import { publicReport, markdownReport, htmlReport } from "../reports/render.js";
 import { integrationAction, listIntegrations, type Host } from "../integrations/installer.js";
 import { sanitize } from "../domain/util.js";
+import { commandText } from "./text.js";
 
 type Options = Record<string, any>;
 export async function main(argv = process.argv): Promise<void> {
@@ -36,7 +37,15 @@ export async function main(argv = process.argv): Promise<void> {
     .option("--local-only", "alias of --offline")
     .option("--no-update", "disable startup data update")
     .option("--data-dir <path>", "isolated settings/history location")
-    .option("--fixture", "synthetic deterministic demonstration; never real model evidence")
+    .addOption(new Option("--fixture", "development-only synthetic test transport").hideHelp())
+    .addOption(
+      new Option(
+        "--platform <platform>",
+        "platform access (default: codex); direct enables separate local/API providers",
+      )
+        .choices(["codex", "direct"])
+        .default("codex"),
+    )
     .option("--allow-remote", "explicit authorization for remote provider calls")
     .option("--plain", "plain terminal UI without colors or borders");
   const opts = (cmd?: Command): Options => ({
@@ -54,6 +63,7 @@ export async function main(argv = process.argv): Promise<void> {
       service = await createService(config, {
         fixture: input.fixture,
         allowRemote: input.allowRemote,
+        platform: input.platform,
       });
     }
     return service;
@@ -74,7 +84,7 @@ export async function main(argv = process.argv): Promise<void> {
     };
     if (wantsJson || program.opts().json) process.stdout.write(`${JSON.stringify(response)}\n`);
     else if (typeof data === "string") process.stdout.write(sanitize(data));
-    else process.stdout.write(`${sanitize(JSON.stringify(data, null, 2))}\n`);
+    else process.stdout.write(`${sanitize(commandText(commandName, data))}\n`);
     outputWritten = true;
   }
   const action =

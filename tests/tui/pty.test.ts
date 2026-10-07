@@ -28,7 +28,7 @@ it("PTY lifecycle handles keyboard, resize, plain output and Ctrl+C cleanup", as
     }
   };
   try {
-    await waitFor("HELM / home");
+    await waitFor("Compare models for your task");
     terminal.resize(40, 30);
     terminal.write("/");
     await waitFor("Command palette");
@@ -37,7 +37,7 @@ it("PTY lifecycle handles keyboard, resize, plain output and Ctrl+C cleanup", as
     // before a fixed delay on a loaded ConPTY host.
     await waitFor("Command palette / help");
     terminal.write("\r");
-    await waitFor("HELM / help");
+    await waitFor("Help");
     terminal.write("\u0003");
     await waitFor("HELM_FIXTURE_CLOSED");
     expect(await closed).toBe(0);

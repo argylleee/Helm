@@ -11,6 +11,7 @@ import type {
 } from "../domain/contracts.js";
 import { safeError } from "../domain/errors.js";
 import { sanitize } from "../domain/util.js";
+import { providerStatus } from "../cli/text.js";
 
 export type SuiteProposal = {
   suites: string[];
@@ -19,6 +20,7 @@ export type SuiteProposal = {
   supported: boolean;
 };
 export interface TuiService {
+  readonly platform?: "codex" | "direct" | "fixture";
   readonly demo?: boolean;
   config: Config;
   models(): Promise<{ models: DiscoveredModel[]; warnings: string[] }>;
@@ -120,6 +122,8 @@ export function App({
   const [report, setReport] = useState<Report>();
   const [runs, setRuns] = useState<RunRecord[]>([]);
   const [details, setDetails] = useState("");
+  const [diagnostics, setDiagnostics] = useState<unknown>();
+  const [showDetails, setShowDetails] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
@@ -166,6 +170,8 @@ export function App({
     setError("");
     setScreen(target);
     setDetails("");
+    setShowDetails(false);
+    setWarnings([]);
     setSearchingModels(false);
     if (target === "models")
       void operation(async () => {
@@ -179,7 +185,9 @@ export function App({
       });
     if (target === "doctor")
       void operation(async () => {
-        setDetails(clean(await service.doctor()));
+        const result = await service.doctor();
+        setDiagnostics(result);
+        setDetails(clean(result));
       });
     if (target === "registry")
       void operation(async () => {
@@ -387,6 +395,14 @@ export function App({
       return;
     }
     if (busy || active.current) return;
+    if (input === "d" && ["results", "doctor", "review"].includes(screen)) {
+      setShowDetails((previous) => !previous);
+      return;
+    }
+    if (screen === "doctor" && input === "r") {
+      navigate("doctor");
+      return;
+    }
     if (screen === "models" && searchingModels) {
       if (key.return) setSearchingModels(false);
       else if (key.backspace || key.delete) setModelFilter((previous) => previous.slice(0, -1));
@@ -418,7 +434,9 @@ export function App({
               ? 4
               : screen === "settings"
                 ? 4
-                : 1;
+                : screen === "results"
+                  ? (report?.summaries.length ?? 1)
+                  : 1;
     if (key.upArrow || key.downArrow || key.tab) {
       const delta = key.upArrow || (key.tab && key.shift) ? -1 : 1;
       setCursor(
@@ -455,7 +473,11 @@ export function App({
         if (!model) return;
         const id = `${model.provider}/${model.modelId}`;
         if (["catalog_only", "unavailable"].includes(model.availability)) {
-          setError("This model is not executable. Catalog-only harnesses remain gated.");
+          setError(
+            model.provider === "codex"
+              ? "Codex sign-in and models are available. Benchmark execution still needs a verified platform harness; no requests were made."
+              : "This model is not executable. Catalog-only harnesses remain gated.",
+          );
           return;
         }
         setSelected((previous) =>
@@ -478,7 +500,12 @@ export function App({
             const keys = [`${highlighted.provider}/${highlighted.modelId}`];
             setSelected(keys);
             buildPlan(keys);
-          } else setError("Choose an available model before continuing.");
+          } else
+            setError(
+              highlighted?.provider === "codex"
+                ? "Codex benchmark execution is not enabled yet. Discovery confirms your platform catalog, not a completed benchmark."
+                : "Choose an available model before continuing.",
+            );
         }
       }
     } else if (screen === "review") {
@@ -593,22 +620,76 @@ export function App({
     "maxOutputTokens",
     "allowRemote",
   ] as const;
+  const titles: Record<Screen, string> = {
+    home: "Compare models for your task",
+    proposal: "Suggested benchmark",
+    benchmarks: "Choose a benchmark",
+    models: "Choose models",
+    review: "Review benchmark",
+    running: "Benchmark in progress",
+    results: "Results",
+    history: "Run history",
+    settings: "Settings",
+    registry: "Benchmark updates",
+    doctor: "Platform setup",
+    help: "Help",
+  };
+  const labels: Record<string, string> = {
+    profile: "Run size",
+    mode: "Task selection",
+    taskCap: "Tasks per suite",
+    repeats: "Repeats",
+    timeoutMs: "Request timeout (ms)",
+    concurrency: "Concurrent requests",
+    maxRequests: "Request budget",
+    maxOutputTokens: "Output token limit",
+    allowRemote: "Allow platform / remote usage",
+    offline: "Local-only mode",
+    retainResponses: "Save full responses",
+    reducedMotion: "Reduced motion",
+    autoUpdate: "Automatic data updates",
+  };
+  const hint = palette
+    ? "Type to filter · Enter choose · Esc close"
+    : screen === "home"
+      ? "Enter choose benchmark · / menu · Ctrl+C quit"
+      : screen === "models"
+        ? "Space select · Enter review · r refresh · Esc back"
+        : screen === "review"
+          ? advancedReview
+            ? "Tab next · Enter change · a close settings"
+            : "Enter start · a settings · d details · Esc back"
+          : screen === "running"
+            ? "Ctrl+C cancel and save"
+            : screen === "results"
+              ? "e evidence · h HTML · j JSON · d details · Esc home"
+              : screen === "doctor"
+                ? "r recheck · d technical details · Esc home"
+                : screen === "history"
+                  ? "Enter open · Esc home"
+                  : "Enter choose · / menu · Esc home";
+  const listSize = Math.max(3, Math.min(8, (dimensions.rows ?? 30) - 15));
+  const modelOffset = Math.floor(cursor / listSize) * listSize;
+  const resultSize = narrow
+    ? Math.max(1, Math.min(3, Math.floor(((dimensions.rows ?? 30) - 14) / 5)))
+    : 8;
+  const resultOffset = Math.floor(cursor / resultSize) * resultSize;
   return (
     <Box
       flexDirection="column"
-      width={Math.max(20, columns - 1)}
-      borderStyle={plain || narrow ? undefined : "round"}
+      width={Math.max(20, Math.min(100, columns - 1))}
       paddingX={narrow ? 0 : 1}
+      paddingY={1}
     >
-      <Text bold color={color}>
-        HELM / {screen}{" "}
-        {service.demo ? "[DEMO · SYNTHETIC]" : settings.offline ? "[OFFLINE]" : "[LOCAL-FIRST]"}
-      </Text>
-      <Text>
-        {columns >= 80
-          ? "Reproducible model evidence · Curated tasks · No telemetry"
-          : "Curated tasks · Recorded evidence"}
-      </Text>
+      <Box justifyContent="space-between" marginBottom={1}>
+        <Text bold color={color}>
+          HELM
+        </Text>
+        <Text dimColor>{service.demo ? "TEST FIXTURE" : settings.offline ? "OFFLINE" : ""}</Text>
+      </Box>
+      <Box marginBottom={1}>
+        <Text bold>{titles[screen]}</Text>
+      </Box>
       {palette ? (
         <Box flexDirection="column">
           <Text bold>Command palette / {filter}</Text>
@@ -623,12 +704,20 @@ export function App({
         <>
           {screen === "home" && (
             <>
-              <Text>Describe what to test, or type /benchmark to choose a category.</Text>
+              <Text dimColor>Describe the work you want a model to do.</Text>
+              {service.platform === "codex" && (
+                <Text dimColor>
+                  Codex catalog is available. Benchmark execution is still under development.
+                </Text>
+              )}
               {service.demo && (
                 <Text>Demo answers only. Enter with an empty prompt to choose a benchmark.</Text>
               )}
-              <Text>&gt; {clean(composer)}▌</Text>
-              <Text>/benchmark /models /history /doctor /help</Text>
+              <Box marginY={1}>
+                <Text>&gt; {clean(composer)}▌</Text>
+              </Box>
+              <Text>/benchmark /models /history</Text>
+              <Text dimColor>/doctor for platform setup</Text>
             </>
           )}
           {screen === "proposal" && (
@@ -641,10 +730,11 @@ export function App({
               {proposal?.reasons.map((reason) => (
                 <Text key={reason}>{clean(reason)}</Text>
               ))}
-              {proposal?.assumptions.map((reason) => (
-                <Text key={reason}>Limit: {clean(reason)}</Text>
-              ))}
-              <Text>Enter: choose models · Esc: home</Text>
+              <Box marginTop={1}>
+                <Text dimColor>
+                  Curated tasks measure the covered skills, not every part of your workflow.
+                </Text>
+              </Box>
             </>
           )}
           {screen === "benchmarks" && (
@@ -654,42 +744,57 @@ export function App({
                   {cursor === index ? ">" : " "} {suite}
                 </Text>
               ))}
-              <Text>Enter: select suite</Text>
+              <Box marginTop={1}>
+                <Text dimColor>Same tasks and evaluation rules for every selected model.</Text>
+              </Box>
             </>
           )}
           {screen === "models" && (
             <>
-              <Text>
-                Enter: continue · Space: select models to compare · f: search · r: refresh
-              </Text>
-              <Text>Selected {selected.length}/8</Text>
-              <Text>
-                Search: {clean(modelFilter)}
-                {searchingModels ? "▌ Enter: finish · Esc: clear" : ""}
-              </Text>
+              <Text dimColor>{selected.length} selected · Up/Down to navigate · f to search</Text>
+              {(searchingModels || modelFilter) && (
+                <Box marginY={1}>
+                  <Text>
+                    Search: {clean(modelFilter)}
+                    {searchingModels ? "▌" : ""}
+                  </Text>
+                </Box>
+              )}
               {models.length === 0 && !busy && (
                 <Text>
-                  No models discovered. Start Ollama or LM Studio, then press r to refresh. For a
-                  demo, run npm run demo.
+                  No models discovered. Open /doctor to check platform access, then r to refresh.
                 </Text>
               )}
               {models.length > 0 && filteredModels.length === 0 && (
                 <Text>No models match this search.</Text>
               )}
-              {filteredModels.map((model, index) => {
+              {filteredModels.slice(modelOffset, modelOffset + listSize).map((model, offset) => {
+                const index = modelOffset + offset;
                 const id = `${model.provider}/${model.modelId}`;
                 return (
-                  <Text key={id}>
+                  <Text key={id} wrap="truncate">
                     {cursor === index ? ">" : " "} [{selected.includes(id) ? "x" : " "}]{" "}
-                    {clean(model.harness === "fixture" ? model.displayName : id)}{" "}
+                    {clean(model.displayName)}{" "}
                     {model.harness === "fixture"
                       ? "[SYNTHETIC FIXTURE · ready]"
-                      : `${model.availability === "unknown" ? "not checked" : model.availability} · ${model.isLocal === true ? "local" : "remote/unknown location"}`}
+                      : model.provider === "codex"
+                        ? "· Codex · execution pending"
+                        : `${model.availability === "unknown" ? "not checked" : model.availability} · ${model.isLocal === true ? "local" : "remote"}`}
                   </Text>
                 );
               })}
+              {filteredModels.length > listSize && (
+                <Text dimColor>
+                  {modelOffset + 1}–{Math.min(modelOffset + listSize, filteredModels.length)} of{" "}
+                  {filteredModels.length}
+                </Text>
+              )}
               {models.some((model) => model.harness === "fixture") ? (
                 <Text>Demo only: generated test answers, no real AI model or API call.</Text>
+              ) : models.some((model) => model.provider === "codex") ? (
+                <Text dimColor>
+                  Your Codex account supplies this catalog. Benchmark execution is not enabled yet.
+                </Text>
               ) : (
                 <Text>Unchecked models are probed when you authorize the run.</Text>
               )}
@@ -701,10 +806,9 @@ export function App({
                 Run review: {plan?.models.length ?? 0} models · {plan?.tasks.length ?? 0} tasks ·{" "}
                 {plan?.requestCount ?? 0} total requests (including probes)
               </Text>
-              <Text>
-                Generations: {plan?.generations.map((generation) => generation.id).join(", ")}
-              </Text>
-              <Text>{plan?.models.map((model) => clean(model.displayName)).join(" vs ")}</Text>
+              <Box marginY={1}>
+                <Text>{plan?.models.map((model) => clean(model.displayName)).join(" vs ")}</Text>
+              </Box>
               <Text>
                 {options.profile === "quick" ? "Quick preview" : "Standard run"} · {options.taskCap}{" "}
                 tasks per suite · {options.repeats} repeat(s) · timeout {options.timeoutMs / 1000}s
@@ -718,24 +822,28 @@ export function App({
               {advancedReview &&
                 reviewFields.map((field, index) => (
                   <Text key={field}>
-                    {cursor === index ? ">" : " "} {field}: {String(options[field])}
+                    {cursor === index ? ">" : " "} {labels[field]}: {String(options[field])}
                   </Text>
                 ))}
-              <Text>
-                {!advancedReview || cursor === 9 ? ">" : " "}{" "}
-                {JSON.stringify(plan?.options) === JSON.stringify(options)
-                  ? "Start benchmark"
-                  : "Rebuild review with changed options"}
-              </Text>
-              <Text>
-                {advancedReview
-                  ? "Enter/Space: change · Tab: next · a: close advanced"
-                  : "Enter: start benchmark · a: advanced limits · Esc: home"}
-              </Text>
+              <Box marginTop={1}>
+                <Text bold color={color}>
+                  {!advancedReview || cursor === 9 ? ">" : " "}{" "}
+                  {JSON.stringify(plan?.options) === JSON.stringify(options)
+                    ? "Start benchmark"
+                    : "Rebuild review with changed options"}
+                </Text>
+              </Box>
               {options.mode === "fresh" && <Text>Fresh mode has limited common evidence.</Text>}
-              {plan?.warnings.map((warning) => (
-                <Text key={warning}>Limit: {clean(warning)}</Text>
-              ))}
+              {showDetails && (
+                <Box marginTop={1} flexDirection="column">
+                  <Text>
+                    Generations: {plan?.generations.map((generation) => generation.id).join(", ")}
+                  </Text>
+                  {plan?.warnings.map((warning) => (
+                    <Text key={warning}>{clean(warning)}</Text>
+                  ))}
+                </Box>
+              )}
             </>
           )}
           {screen === "running" && (
@@ -749,28 +857,84 @@ export function App({
           {screen === "results" &&
             (report ? (
               <>
-                <Text bold>
-                  Run {report.run.id} / {report.run.status}
+                <Text dimColor>
+                  {report.run.status} ·{" "}
+                  {report.run.environment.execution === "synthetic fixture"
+                    ? "TEST FIXTURE"
+                    : "Recorded provider results"}
                 </Text>
+                <Box marginY={1} flexDirection="column">
+                  {!narrow && (
+                    <Box>
+                      <Box width={Math.max(20, Math.min(100, columns - 1) - 36)}>
+                        <Text dimColor>MODEL</Text>
+                      </Box>
+                      <Box width={10}>
+                        <Text dimColor>CORRECT</Text>
+                      </Box>
+                      <Box width={10}>
+                        <Text dimColor>COVERAGE</Text>
+                      </Box>
+                      <Box width={14}>
+                        <Text dimColor>MEDIAN</Text>
+                      </Box>
+                    </Box>
+                  )}
+                  {report.summaries
+                    .slice(resultOffset, resultOffset + resultSize)
+                    .map((summary) => (
+                      <Box
+                        key={`${summary.harness}/${summary.model}`}
+                        flexDirection={narrow ? "column" : "row"}
+                        marginBottom={narrow ? 1 : 0}
+                      >
+                        <Box
+                          width={narrow ? undefined : Math.max(20, Math.min(100, columns - 1) - 36)}
+                        >
+                          <Text wrap="truncate-end">{clean(summary.model)}</Text>
+                        </Box>
+                        <Box width={narrow ? undefined : 10}>
+                          <Text>
+                            {narrow ? "Correct " : ""}
+                            {percent(summary.correctness)}
+                          </Text>
+                        </Box>
+                        <Box width={narrow ? undefined : 10}>
+                          <Text>
+                            {narrow ? "Coverage " : ""}
+                            {summary.valid}/{summary.scheduled}
+                          </Text>
+                        </Box>
+                        <Box width={narrow ? undefined : 14}>
+                          <Text>
+                            {narrow ? "Median " : ""}
+                            {summary.medianLatencyMs === null
+                              ? "—"
+                              : `${summary.medianLatencyMs.toFixed(0)} ms`}
+                          </Text>
+                        </Box>
+                      </Box>
+                    ))}
+                </Box>
                 <Text>
-                  Generations:{" "}
-                  {report.run.generations.map((generation) => generation.id).join(", ")}
+                  {report.recommendation.status === "eligible"
+                    ? `Recommended: ${report.recommendation.winners.map(clean).join(", ")}`
+                    : "Preliminary results · more evidence needed for a recommendation."}
                 </Text>
-                {report.summaries.map((summary) => (
-                  <Text key={`${summary.harness}/${summary.model}`}>
-                    {clean(summary.model)} [{summary.harness}] {percent(summary.correctness)} ·
-                    valid {summary.valid}/{summary.scheduled} · median{" "}
-                    {summary.medianLatencyMs === null
-                      ? "unknown"
-                      : `${summary.medianLatencyMs.toFixed(0)} ms`}
-                  </Text>
-                ))}
-                <Text>{clean(report.recommendation.reason)}</Text>
-                <Text>
-                  Common tasks: {report.recommendation.commonTasks}; excluded trials:{" "}
-                  {report.recommendation.excludedTrials}
-                </Text>
-                <Text>e: task evidence · j: export JSON · m: Markdown · h: HTML</Text>
+                {showDetails && (
+                  <Box marginTop={1} flexDirection="column">
+                    <Text>Run {report.run.id}</Text>
+                    <Text>
+                      Generations:{" "}
+                      {report.run.generations.map((generation) => generation.id).join(", ")}
+                    </Text>
+                    <Text>{clean(report.recommendation.reason)}</Text>
+                    <Text>
+                      Common tasks {report.recommendation.commonTasks} · Excluded trials{" "}
+                      {report.recommendation.excludedTrials}
+                    </Text>
+                  </Box>
+                )}
                 {evidence &&
                   report.run.trials
                     .slice(evidencePage * 10, evidencePage * 10 + 10)
@@ -804,15 +968,14 @@ export function App({
                   trials
                 </Text>
               ))}
-              <Text>Enter: open immutable result</Text>
             </>
           )}
           {screen === "settings" && (
             <>
-              <Text>Settings · Enter/Space: persist toggle</Text>
+              <Text dimColor>Enter or Space to change a setting.</Text>
               {settingFields.map((field, index) => (
                 <Text key={field}>
-                  {cursor === index ? ">" : " "} {field}: {String(settings[field])}
+                  {cursor === index ? ">" : " "} {labels[field]}: {settings[field] ? "On" : "Off"}
                 </Text>
               ))}
               <Text>
@@ -820,12 +983,26 @@ export function App({
               </Text>
             </>
           )}
-          {(screen === "registry" || screen === "doctor") && (
+          {screen === "doctor" && (
+            <>
+              <Box flexDirection="column" marginBottom={1}>
+                {providerStatus(diagnostics).map((line) => (
+                  <Text key={line}>{line}</Text>
+                ))}
+              </Box>
+              <Text>Use your platform's own sign-in and model access.</Text>
+              <Text dimColor>Catalog entries need a completed test turn to verify access.</Text>
+              {showDetails && (
+                <Box marginTop={1}>
+                  <Text>{details}</Text>
+                </Box>
+              )}
+            </>
+          )}
+          {screen === "registry" && (
             <>
               <Text>{details || "Loading diagnostics…"}</Text>
-              {screen === "registry" && (
-                <Text>a: apply verified data update · Active runs remain pinned.</Text>
-              )}
+              <Text>a: apply verified data update</Text>
             </>
           )}
           {screen === "help" && (
@@ -833,7 +1010,7 @@ export function App({
               <Text>Enter: submit/select · Space: model toggle · Tab/Shift+Tab: focus</Text>
               <Text>Up/Down: navigate · /: palette · Esc: back · Ctrl+C: cancel/quit</Text>
               <Text>
-                /benchmarks selects a curated suite. Remote calls require explicit run consent.
+                /benchmark selects a curated suite. Platform calls require explicit run consent.
               </Text>
               <Text>
                 Quick runs are preliminary. Recommendations require sufficient common evidence.
@@ -844,15 +1021,23 @@ export function App({
         </>
       )}
       {busy && <Text>Loading…</Text>}
-      {warnings.slice(0, 5).map((warning) => (
-        <Text key={warning}>Warning: {clean(warning)}</Text>
-      ))}
-      {error && <Text bold>ERROR: {clean(error)}</Text>}
-      <Text>
-        {narrow
-          ? "Enter select · Esc back · Ctrl+C quit"
-          : "Enter: continue · Tab: select · /: commands · Esc: back · Ctrl+C: quit"}
-      </Text>
+      {screen === "models" &&
+        warnings
+          .filter((warning) => !warning.includes("NetworkDisabled"))
+          .slice(0, 2)
+          .map((warning) => (
+            <Text key={warning} dimColor>
+              {clean(warning)}
+            </Text>
+          ))}
+      {error && (
+        <Box marginTop={1}>
+          <Text bold>Could not continue: {clean(error)}</Text>
+        </Box>
+      )}
+      <Box marginTop={1}>
+        <Text dimColor>{hint}</Text>
+      </Box>
     </Box>
   );
 }

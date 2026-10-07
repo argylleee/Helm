@@ -10,6 +10,7 @@ import type {
 import { HelmError } from "../domain/errors.js";
 import { objectDigest, unavailableMetric } from "../domain/util.js";
 import { OpenCodeProvider } from "./opencode.js";
+import { CodexProvider } from "./codex.js";
 
 const LIMIT = 1024 * 1024;
 const object = z.record(z.string(), z.unknown());
@@ -379,8 +380,9 @@ export class HttpProvider implements ModelProvider {
 }
 export function createProviders(
   config: Config,
-  options: { allowRemote?: boolean; fetch?: typeof fetch } = {},
+  options: { allowRemote?: boolean; fetch?: typeof fetch; platform?: "codex" | "direct" } = {},
 ): ModelProvider[] {
+  if (options.platform !== "direct") return [new CodexProvider(config)];
   return [
     new HttpProvider("ollama", config, options),
     new HttpProvider("lmstudio", config, options),

@@ -34,7 +34,7 @@ it("runs the actual plain CLI demo through model selection to durable results", 
     }
   }
   try {
-    await waitFor("HELM / home");
+    await waitFor("Compare models for your task");
     terminal.write("coding");
     await waitFor("coding");
     terminal.write("\r");
@@ -43,9 +43,9 @@ it("runs the actual plain CLI demo through model selection to durable results", 
     await waitFor("Demo reference (expected answers)");
     expect(output).toContain("SYNTHETIC FIXTURE · ready");
     terminal.write("\r");
-    await waitFor("Enter: start benchmark");
+    await waitFor("Enter start");
     terminal.write("\r");
-    await waitFor("/ completed");
+    await waitFor("completed · TEST FIXTURE");
     terminal.write("\u0003");
     expect(await closed).toBe(0);
     const store = new SqliteStore(join(dataDir, "history.db"));

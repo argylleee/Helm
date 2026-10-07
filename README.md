@@ -1,6 +1,8 @@
 # Helm
 
-A local-first model benchmarking application with an interactive terminal UI and a headless JSON CLI. Helm compares accessible models on curated, reproducible tasks and reports correctness, coverage, reliability, and latency separately.
+A model benchmarking application with an interactive terminal UI and a headless JSON CLI. The primary workflow uses models available through your signed-in agent platform, beginning with Codex, and selects curated tests from your task description.
+
+**Current limitation:** real Codex catalog discovery works, including GPT-6.1 Sol and GPT-6 Astra. Codex benchmark execution is not enabled yet: tool and configuration isolation must be verified. This build is not production ready for platform benchmarking. Test fixtures are development checks, not model performance evidence.
 
 **Local development release:** `0.1.0`. The private package identity `@helm-local/helm-eval` is a local packaging placeholder. Nothing has been published to npm. The executable is `helm-eval`, avoiding Kubernetes Helm's `helm` command.
 
@@ -14,17 +16,9 @@ npm run build
 npm run start
 ```
 
-An interactive terminal opens the Ink TUI. To try it without a model server, API key, or GPU:
+An interactive terminal opens the Ink TUI. Enter your task description to see a matching benchmark, or press Enter to choose one. **/models** reads your Codex catalog; **/doctor** checks platform access. Helm uses Codex's managed sign-in without reading or copying credential files. No local model server or separate API key is needed for that catalog.
 
-```powershell
-npm run demo
-```
-
-Fixture models and results are explicitly labelled **synthetic**. They verify the application workflow and are not real model performance evidence.
-
-In the demo, press **Enter** to choose a category, **Enter** to choose its highlighted model, then **Enter** to review and **Enter** to start. The reference demo returns expected answers; the baseline deliberately returns some wrong answers. Use **Space** to select both models for a comparison. The run saves results to History. Press **a** on the review screen only when you want advanced settings.
-
-The menu has one **/benchmark** entry. **/models** lists connected models, **/history** opens saved runs, and **/doctor** diagnoses unavailable providers. `--plain` opens the same workflow without colors or borders. `npm run demo` rebuilds before launch so you get the current source changes.
+The menu has one **/benchmark** entry. **/history** opens saved runs. `--plain` removes colors. Review and results show concise summaries; **d** reveals technical evidence. Direct local/API adapters remain available through `--platform direct`.
 
 ## Headless use
 
@@ -39,7 +33,7 @@ node dist/bin.js benchmarks --offline --json
 
 `ask` proposes curated suites. It makes no model call unless `--run` is provided. Unsupported workflows abstain; coding suites cover static/code-reading tasks rather than repository repair execution.
 
-A fully bounded offline demonstration:
+Development-only deterministic workflow checks (synthetic; excluded from real benchmark claims):
 
 ```powershell
 node dist/bin.js benchmark run coding structured --fixture --offline --json --model fixture/reference --model fixture/baseline --task-cap 12 --repeats 1 --timeout 1000 --max-requests 50 --yes
@@ -55,7 +49,9 @@ Quick runs use 12 tasks per selected suite once and produce preliminary measurem
 
 ## Providers and privacy
 
-Ollama and LM Studio use configured loopback HTTP endpoints. Start their servers separately; Helm never pulls models automatically. `probe provider/model` explicitly tests callability. A catalog listing alone is not callability evidence.
+Codex is the default platform. Discovery reads the installed app-server catalog and authentication type only. Models retain their actual selector and supported reasoning efforts. Catalog visibility does not establish successful generation. Codex results will carry a distinct `codex-harness` identity and cannot be ranked together with direct API results.
+
+With `--platform direct`, Ollama and LM Studio use configured loopback HTTP endpoints. Helm never pulls models automatically. `probe provider/model` explicitly tests callability.
 
 Direct OpenAI Responses and Anthropic Messages adapters require environment-variable API keys and `--allow-remote`. No remote benchmarking is implicit; paid/live calls are not part of the automated tests. Capability errors are reported rather than silently adapting prompts or settings. Some models reject temperature or output settings; use only compatible models. API credentials remain environment references and are never saved in config.
 

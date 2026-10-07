@@ -342,6 +342,7 @@
                 "type": "string",
                 "enum": [
                   "direct",
+                  "codex-harness",
                   "opencode-harness",
                   "fixture"
                 ]

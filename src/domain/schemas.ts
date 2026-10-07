@@ -14,7 +14,7 @@ export const modelSchema = z.object({
   observedAt: z.string(),
   snapshot: z.string(),
   adapterVersion: z.string(),
-  harness: z.enum(["direct", "opencode-harness", "fixture"]),
+  harness: z.enum(["direct", "codex-harness", "opencode-harness", "fixture"]),
   metadata: z.record(z.string(), z.unknown()),
 });
 export const metricSchema = z.object({

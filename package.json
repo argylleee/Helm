@@ -29,8 +29,6 @@
     "dev": "tsx src/bin.ts",
     "build": "tsc -p tsconfig.build.json && node scripts/build-assets.mjs",
     "start": "node dist/bin.js",
-    "predemo": "npm run build",
-    "demo": "node dist/bin.js --fixture --offline",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint src tests scripts",
     "format:check": "biome format src tests scripts",
