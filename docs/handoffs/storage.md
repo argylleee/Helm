@@ -11,3 +11,5 @@ Recovery never retries calls. Closed owner recovers immediately. Unknown owners 
 Windows Node24.12 verification: tsc --noEmit passed; tsc build passed; biome lint zero diagnostics; formatter applied owned paths. Vitest 8/8 passed: worker responsiveness, disk/memory persistence, null metrics/privacy, duplicates/FK/digest, generation immutability, concurrent-owner recovery, newer schema read-only, migration rollback, final probe snapshots. Compiled memory-worker initialized/listed []/closed. SQLite experimental warning is stderr.
 
 No real user DB/secrets. Linux/macOS, forced-kill cross-process recovery, backup restoration not yet tested. Parent reruns full checks after integration.
+
+Review follow-up: 10/10 Windows tests now pass, including forced process kill with stale-owner recovery and restoring/remigrating a SQLite backup preserving fixture data. Finalization permits probed snapshots but rejects provider/model identity changes. Typecheck and lint zero diagnostics. Linux/macOS remain unverified.

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, copyFile } from "node:fs/promises";
+import { fork } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -114,6 +116,52 @@ async function path() {
   return join(directory, "history.sqlite");
 }
 describe("worker SQLite store", () => {
+  it("recovers a forcibly killed process after stale-owner protection expires", async () => {
+    const file = await path();
+    const child = fork(fileURLToPath(new URL("./child-fixture.ts", import.meta.url)), [file], {
+      execArgv: ["--import", "tsx"],
+      stdio: ["ignore", "ignore", "ignore", "ipc"],
+    });
+    try {
+      await new Promise<void>((resolve, reject) => {
+        child.once("message", () => resolve());
+        child.once("error", reject);
+        child.once("exit", (code) => reject(new Error(`Fixture exited early: ${code}`)));
+        child.send(run());
+      });
+      const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+      child.kill("SIGKILL");
+      await exited;
+      const inspection = new DatabaseSync(file);
+      inspection.prepare("UPDATE owners SET heartbeat=?").run(Date.now() - 31000);
+      inspection.close();
+      const recovered = store(file);
+      expect(await recovered.recoverInterrupted()).toBe(1);
+      expect((await recovered.getRun("run-1"))?.status).toBe("interrupted");
+    } finally {
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    }
+  });
+  it("restores a SQLite migration backup preserving existing data", async () => {
+    const file = await path();
+    const original = new DatabaseSync(file);
+    original.exec(
+      "CREATE TABLE fixture_notes(value TEXT); INSERT INTO fixture_notes VALUES('preserved')",
+    );
+    original.close();
+    const migrated = store(file);
+    await migrated.initialize();
+    await migrated.close();
+    const restoredFile = `${file}.restored`;
+    await copyFile(`${file}.pre-v1.backup`, restoredFile);
+    const restored = store(restoredFile);
+    await restored.initialize();
+    await restored.close();
+    const inspection = new DatabaseSync(restoredFile);
+    expect(inspection.prepare("SELECT value FROM fixture_notes").get()?.value).toBe("preserved");
+    expect(inspection.prepare("PRAGMA user_version").get()?.user_version).toBe(1);
+    inspection.close();
+  });
   it("pins task digests and release membership, allowing final probed model snapshots", async () => {
     const value = store();
     const record = run();
@@ -125,6 +173,13 @@ describe("worker SQLite store", () => {
     await expect(value.saveRegistry(1, [])).rejects.toMatchObject({
       data: { code: "StorageError" },
     });
+    await expect(
+      value.finalizeRun({
+        ...record,
+        status: "completed",
+        models: [{ ...model, modelId: "other" }],
+      }),
+    ).rejects.toThrow("immutable");
     await value.finalizeRun({
       ...record,
       status: "completed",

@@ -171,6 +171,11 @@ function handle(operation: string, value: unknown): unknown {
       throw new Error("Only an owned active run can be finalized.");
     const original = JSON.parse(previous.snapshot as string) as RunRecord;
     if (
+      json(original.models.map((model) => [model.provider, model.modelId])) !==
+      json(run.models.map((model) => [model.provider, model.modelId]))
+    )
+      throw new Error("Run definitions are immutable.");
+    if (
       json({
         ...original,
         status: run.status,
