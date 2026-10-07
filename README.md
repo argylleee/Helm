@@ -17,10 +17,14 @@ npm run start
 An interactive terminal opens the Ink TUI. To try it without a model server, API key, or GPU:
 
 ```powershell
-npm run start -- --fixture --offline
+npm run demo
 ```
 
 Fixture models and results are explicitly labelled **synthetic**. They verify the application workflow and are not real model performance evidence.
+
+In the demo, press **Enter** to choose a category, **Enter** to choose its highlighted model, then **Enter** to review and **Enter** to start. The reference demo returns expected answers; the baseline deliberately returns some wrong answers. Use **Space** to select both models for a comparison. The run saves results to History. Press **a** on the review screen only when you want advanced settings.
+
+The menu has one **/benchmark** entry. **/models** lists connected models, **/history** opens saved runs, and **/doctor** diagnoses unavailable providers. `--plain` opens the same workflow without colors or borders. `npm run demo` rebuilds before launch so you get the current source changes.
 
 ## Headless use
 

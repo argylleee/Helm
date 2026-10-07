@@ -108,6 +108,31 @@ function mount(stub = service(), width = 80) {
 }
 
 describe("TUI state and keyboard contracts", () => {
+  it("offers one benchmark menu action and a direct start without advanced settings", async () => {
+    const { instance, stub } = mount();
+    await pause();
+    instance.stdin.write("/");
+    await pause();
+    const menu = instance.lastFrame()!;
+    expect(menu.match(/\/benchmark\b/g)).toHaveLength(1);
+    expect(menu).not.toContain("/benchmarks");
+    expect(menu.match(/\/update\b/g)).toHaveLength(1);
+    instance.stdin.write("\u001b");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("HELM / benchmarks");
+    instance.stdin.write("\r");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("Enter: start benchmark");
+    expect(instance.lastFrame()).not.toContain("maxRequests:");
+    expect(stub.run).not.toHaveBeenCalled();
+    instance.stdin.write("\r");
+    await pause();
+    expect(stub.run).toHaveBeenCalledTimes(1);
+  });
   it("supports slash ask/benchmark/helm aliases and persists supported settings", async () => {
     const stub = service();
     stub.configure = vi.fn(async (changes) => ({ ...stub.config, ...changes }));
@@ -193,7 +218,7 @@ describe("TUI state and keyboard contracts", () => {
   it("filters model list without changing selected identity", async () => {
     const stub = service();
     stub.models = vi.fn(async () => ({
-      models: [model, { ...model, modelId: "second" }],
+      models: [model, { ...model, modelId: "second", displayName: "Second demo" }],
       warnings: [],
     }));
     const { instance } = mount(stub);
@@ -207,8 +232,8 @@ describe("TUI state and keyboard contracts", () => {
     await pause();
     instance.stdin.write("\r");
     await pause();
-    expect(instance.lastFrame()).toContain("fixture/second");
-    expect(instance.lastFrame()).not.toContain("fixture/reference");
+    expect(instance.lastFrame()).toContain("Second demo");
+    expect(instance.lastFrame()).not.toContain("Synthetic fixture");
     instance.stdin.write(" ");
     await pause();
     expect(instance.lastFrame()).toContain("Selected 1/8");
@@ -298,11 +323,14 @@ describe("TUI state and keyboard contracts", () => {
     await pause();
     expect(instance.lastFrame()).toContain("Catalog-only harnesses remain gated");
     expect(stub.plan).not.toHaveBeenCalled();
+    instance.stdin.write("\r");
+    await pause();
+    expect(stub.plan).not.toHaveBeenCalled();
   });
   it("sanitizes terminal escape sequences in untrusted model identities", async () => {
     const stub = service();
     stub.models = vi.fn(async () => ({
-      models: [{ ...model, modelId: "evil\u001b[2Jname" }],
+      models: [{ ...model, modelId: "evil\u001b[2Jname", harness: "direct" as const }],
       warnings: [],
     }));
     const { instance } = mount(stub);

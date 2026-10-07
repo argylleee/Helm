@@ -21,6 +21,14 @@ export class FakeProvider implements ModelProvider {
   async discover(): Promise<DiscoveredModel[]> {
     return this.modelIds.map((id) => ({
       ...discovered(this.id, id, { id, synthetic: true }, true, "fixture"),
+      availability: "callable" as const,
+      displayName:
+        id === "reference"
+          ? "Demo reference (expected answers)"
+          : id === "baseline"
+            ? "Demo baseline (some wrong answers)"
+            : `Demo ${id}`,
+      capabilities: { text: "supported" as const },
       metadata: { synthetic: true },
     }));
   }

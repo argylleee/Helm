@@ -34,6 +34,9 @@ export class HelmService {
     readonly store: ResultStore,
     private readonly fixture = false,
   ) {}
+  get demo(): boolean {
+    return this.fixture;
+  }
   private initialize() {
     this.ready ??= this.store.initialize().then(async () => {
       await this.store.recoverInterrupted();

@@ -38,7 +38,7 @@ export async function main(argv = process.argv): Promise<void> {
     .option("--data-dir <path>", "isolated settings/history location")
     .option("--fixture", "synthetic deterministic demonstration; never real model evidence")
     .option("--allow-remote", "explicit authorization for remote provider calls")
-    .option("--plain", "plain accessible help instead of Ink");
+    .option("--plain", "plain terminal UI without colors or borders");
   const opts = (cmd?: Command): Options => ({
     ...program.opts(),
     ...(cmd?.optsWithGlobals() ?? {}),
@@ -367,17 +367,13 @@ export async function main(argv = process.argv): Promise<void> {
         "InvalidInput",
         "Choose a headless command: doctor, models, ask, benchmarks, benchmark run, results, history, compare, update, config or integrations.",
       );
-    if (input.plain) {
-      program.outputHelp();
-      return;
-    }
     const app = await getService();
     const { launchTui } = await import("../tui/index.js");
     void app.autoUpdate().then((result) => {
-      if (result.checked || /^[A-Z]/.test(result.message))
+      if (result.checked || /^[A-Z][a-z]+(?:Error|Failed|Input)$/.test(result.message))
         process.stderr.write(`Registry: ${sanitize(result.message)}\n`);
     });
-    await launchTui(app);
+    await launchTui(app, { plain: Boolean(input.plain) });
   });
   process.stdout.on("error", (error: NodeJS.ErrnoException) => {
     if (error.code === "EPIPE") process.exitCode = 0;

@@ -15,7 +15,7 @@ Helm 0.1.0 is an unpublished local implementation. Public distribution is not au
 
 ## Verification record
 
-Windows validation passed: 85 tests in 16 files, including renderer and native PTY checks; typecheck, lint, formatting, build, six published schemas, 160 immutable task definitions / 128 active tasks, package allowlist, clean-source installation and isolated tarball installation. The npm advisory audit reported zero known vulnerabilities on 2026-10-07. Exact checks are recorded in the implementation handoff. All benchmark/demo tests use explicitly labelled synthetic fixtures. No live provider requests, paid calls, real host invocations, publishing, pushes or deployments have occurred.
+Windows validation passed: 87 tests in 17 files, including renderer and native PTY checks; typecheck, lint, formatting, build, six published schemas, 160 immutable task definitions / 128 active tasks, package allowlist, clean-source installation and isolated tarball installation. The npm advisory audit reported zero known vulnerabilities on 2026-10-07. Exact checks are recorded in the implementation handoff. All benchmark/demo tests use explicitly labelled synthetic fixtures. No live provider requests, paid calls, real host invocations, publishing, pushes or deployments have occurred.
 
 Only Windows is verified locally. Linux/macOS CI jobs are defined but have not run. Node built-in SQLite remains experimental/active development. Provider adapters are implemented; live integration is unverified. OpenCode execution intentionally cannot start without a separately established isolation gate.
 

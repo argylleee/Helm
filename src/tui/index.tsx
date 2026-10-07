@@ -19,6 +19,7 @@ export type SuiteProposal = {
   supported: boolean;
 };
 export interface TuiService {
+  readonly demo?: boolean;
   config: Config;
   models(): Promise<{ models: DiscoveredModel[]; warnings: string[] }>;
   propose(task: string): SuiteProposal;
@@ -69,20 +70,15 @@ type Screen =
   | "benchmarks";
 const commands = [
   "home",
+  "benchmark",
   "models",
-  "benchmarks",
   "history",
+  "results",
   "settings",
-  "registry",
+  "update",
   "doctor",
   "help",
-  "ask",
-  "benchmark",
-  "results",
-  "config",
-  "update",
   "exit",
-  "helm",
 ];
 const clean = (value: unknown) =>
   sanitize(typeof value === "string" ? value : (JSON.stringify(value, null, 2) ?? "Unavailable"));
@@ -120,6 +116,7 @@ export function App({
   const [warnings, setWarnings] = useState<string[]>([]);
   const [options, setOptions] = useState<RunOptions>({ ...defaultOptions });
   const [plan, setPlan] = useState<RunPlan>();
+  const [advancedReview, setAdvancedReview] = useState(false);
   const [report, setReport] = useState<Report>();
   const [runs, setRuns] = useState<RunRecord[]>([]);
   const [details, setDetails] = useState("");
@@ -225,10 +222,26 @@ export function App({
     }
     const mapped =
       cmd === "update" ? "registry" : cmd === "config" ? "settings" : cmd === "helm" ? "home" : cmd;
-    if (commands.includes(mapped!)) navigate(mapped as Screen);
+    if (
+      [
+        "home",
+        "models",
+        "benchmarks",
+        "history",
+        "settings",
+        "registry",
+        "doctor",
+        "help",
+      ].includes(mapped!)
+    )
+      navigate(mapped as Screen);
     else setError("Unknown command. Use /help.");
   };
   const submit = () => {
+    if (!composerRef.current.trim()) {
+      navigate("benchmarks");
+      return;
+    }
     if (composerRef.current.startsWith("/")) {
       runCommand(composerRef.current.slice(1));
       setComposer("");
@@ -243,15 +256,16 @@ export function App({
       failure(cause);
     }
   };
-  const buildPlan = () =>
+  const buildPlan = (modelKeys = selected) =>
     void operation(async () => {
       if (!proposal?.supported) {
         setError("Choose a supported suite before starting.");
         return;
       }
-      const next = await service.plan(proposal.suites, selected, options);
+      const next = await service.plan(proposal.suites, modelKeys, options);
       setPlan(next);
       setScreen("review");
+      setAdvancedReview(false);
       setCursor(0);
     });
   const start = () => {
@@ -397,7 +411,9 @@ export function App({
         : screen === "history"
           ? runs.length
           : screen === "review"
-            ? 10
+            ? advancedReview
+              ? 10
+              : 1
             : screen === "benchmarks"
               ? 4
               : screen === "settings"
@@ -426,6 +442,10 @@ export function App({
       });
       navigate("models");
     } else if (screen === "models") {
+      if (input === "r") {
+        navigate("models");
+        return;
+      }
       if (input === "f") {
         setSearchingModels(true);
         return;
@@ -446,8 +466,34 @@ export function App({
               : previous,
         );
       }
-      if (key.return && selected.length) buildPlan();
+      if (key.return) {
+        if (!proposal?.supported) {
+          navigate("benchmarks");
+          return;
+        }
+        if (selected.length) buildPlan();
+        else {
+          const highlighted = filteredModels[cursor];
+          if (highlighted && !["catalog_only", "unavailable"].includes(highlighted.availability)) {
+            const keys = [`${highlighted.provider}/${highlighted.modelId}`];
+            setSelected(keys);
+            buildPlan(keys);
+          } else setError("Choose an available model before continuing.");
+        }
+      }
     } else if (screen === "review") {
+      if (input === "a") {
+        setAdvancedReview((previous) => !previous);
+        setCursor(0);
+        return;
+      }
+      if (!advancedReview) {
+        if (key.return) {
+          if (plan && JSON.stringify(plan.options) === JSON.stringify(options)) start();
+          else buildPlan();
+        }
+        return;
+      }
       const fields = [
         "profile",
         "mode",
@@ -555,7 +601,8 @@ export function App({
       paddingX={narrow ? 0 : 1}
     >
       <Text bold color={color}>
-        HELM / {screen} {settings.offline ? "[OFFLINE]" : "[LOCAL-FIRST]"}
+        HELM / {screen}{" "}
+        {service.demo ? "[DEMO · SYNTHETIC]" : settings.offline ? "[OFFLINE]" : "[LOCAL-FIRST]"}
       </Text>
       <Text>
         {columns >= 80
@@ -567,7 +614,7 @@ export function App({
           <Text bold>Command palette / {filter}</Text>
           {visibleCommands.map((command, index) => (
             <Text key={command}>
-              {cursor === index ? ">" : " "} /{command === "registry" ? "update" : command}
+              {cursor === index ? ">" : " "} /{command}
             </Text>
           ))}
           <Text>Esc: restore previous focus</Text>
@@ -576,9 +623,12 @@ export function App({
         <>
           {screen === "home" && (
             <>
-              <Text>Describe the work to propose validated benchmark suites.</Text>
+              <Text>Describe what to test, or type /benchmark to choose a category.</Text>
+              {service.demo && (
+                <Text>Demo answers only. Enter with an empty prompt to choose a benchmark.</Text>
+              )}
               <Text>&gt; {clean(composer)}▌</Text>
-              <Text>/models /benchmarks /history /update /doctor /help</Text>
+              <Text>/benchmark /models /history /doctor /help</Text>
             </>
           )}
           {screen === "proposal" && (
@@ -609,13 +659,19 @@ export function App({
           )}
           {screen === "models" && (
             <>
-              <Text>Space: toggle · Enter: review · f: search · Selected {selected.length}/8</Text>
+              <Text>
+                Enter: continue · Space: select models to compare · f: search · r: refresh
+              </Text>
+              <Text>Selected {selected.length}/8</Text>
               <Text>
                 Search: {clean(modelFilter)}
                 {searchingModels ? "▌ Enter: finish · Esc: clear" : ""}
               </Text>
               {models.length === 0 && !busy && (
-                <Text>No models discovered. Start a local server or inspect /doctor.</Text>
+                <Text>
+                  No models discovered. Start Ollama or LM Studio, then press r to refresh. For a
+                  demo, run npm run demo.
+                </Text>
               )}
               {models.length > 0 && filteredModels.length === 0 && (
                 <Text>No models match this search.</Text>
@@ -624,15 +680,19 @@ export function App({
                 const id = `${model.provider}/${model.modelId}`;
                 return (
                   <Text key={id}>
-                    {cursor === index ? ">" : " "} [{selected.includes(id) ? "x" : " "}] {clean(id)}{" "}
-                    {model.availability} {model.isLocal === true ? "LOCAL" : "REMOTE/UNKNOWN"}
-                    {model.harness === "fixture" ? " [SYNTHETIC FIXTURE]" : ""}
+                    {cursor === index ? ">" : " "} [{selected.includes(id) ? "x" : " "}]{" "}
+                    {clean(model.harness === "fixture" ? model.displayName : id)}{" "}
+                    {model.harness === "fixture"
+                      ? "[SYNTHETIC FIXTURE · ready]"
+                      : `${model.availability === "unknown" ? "not checked" : model.availability} · ${model.isLocal === true ? "local" : "remote/unknown location"}`}
                   </Text>
                 );
               })}
-              <Text>
-                Unknown models require an explicit callability probe during the authorized run.
-              </Text>
+              {models.some((model) => model.harness === "fixture") ? (
+                <Text>Demo only: generated test answers, no real AI model or API call.</Text>
+              ) : (
+                <Text>Unchecked models are probed when you authorize the run.</Text>
+              )}
             </>
           )}
           {screen === "review" && (
@@ -644,21 +704,34 @@ export function App({
               <Text>
                 Generations: {plan?.generations.map((generation) => generation.id).join(", ")}
               </Text>
+              <Text>{plan?.models.map((model) => clean(model.displayName)).join(" vs ")}</Text>
               <Text>
-                Remote calls can incur provider charges. Probe requests are included in the budget.
+                {options.profile === "quick" ? "Quick preview" : "Standard run"} · {options.taskCap}{" "}
+                tasks per suite · {options.repeats} repeat(s) · timeout {options.timeoutMs / 1000}s
               </Text>
-              {reviewFields.map((field, index) => (
-                <Text key={field}>
-                  {cursor === index ? ">" : " "} {field}: {String(options[field])}
-                </Text>
-              ))}
+              {plan?.models.some((model) => model.harness === "fixture") && (
+                <Text>DEMO: synthetic results. No real model performance is measured.</Text>
+              )}
+              {plan?.models.some((model) => model.isLocal !== true) && (
+                <Text>Remote calls can incur charges. Press a to authorize remote usage.</Text>
+              )}
+              {advancedReview &&
+                reviewFields.map((field, index) => (
+                  <Text key={field}>
+                    {cursor === index ? ">" : " "} {field}: {String(options[field])}
+                  </Text>
+                ))}
               <Text>
-                {cursor === 9 ? ">" : " "}{" "}
+                {!advancedReview || cursor === 9 ? ">" : " "}{" "}
                 {JSON.stringify(plan?.options) === JSON.stringify(options)
                   ? "Start benchmark"
                   : "Rebuild review with changed options"}
               </Text>
-              <Text>Enter/Space: change · Left/Right: numeric adjustment · Tab: next</Text>
+              <Text>
+                {advancedReview
+                  ? "Enter/Space: change · Tab: next · a: close advanced"
+                  : "Enter: start benchmark · a: advanced limits · Esc: home"}
+              </Text>
               {options.mode === "fresh" && <Text>Fresh mode has limited common evidence.</Text>}
               {plan?.warnings.map((warning) => (
                 <Text key={warning}>Limit: {clean(warning)}</Text>
@@ -784,11 +857,14 @@ export function App({
   );
 }
 
-export async function launchTui(service: TuiService): Promise<void> {
+export async function launchTui(
+  service: TuiService,
+  options: { plain?: boolean } = {},
+): Promise<void> {
   const instance = render(
     <App
       service={service}
-      plain={process.env.HELM_PLAIN === "1" || process.env.NO_COLOR !== undefined}
+      plain={options.plain || process.env.HELM_PLAIN === "1" || process.env.NO_COLOR !== undefined}
     />,
     { exitOnCtrlC: false },
   );

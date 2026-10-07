@@ -31,3 +31,10 @@ Windows / Node 24.12.0 / npm 11.10.0:
 Validation uses no paid API, production database or real model evidence. Tests use temporary project-local directories to avoid Windows sandbox temp-path restrictions; escalated isolated test execution was required for SQLite/PTY filesystem/process permissions. Linux/macOS CI, live providers, actual host invocations, public package ownership and production registry/signing are unverified release gates. See RELEASE_STATUS.md.
 
 Milestones M0–M5 are implemented with local evidence. M6 has local documentation/security review and validation; public release remains gated by the unavailable live/cross-platform checks. The installer templates are implemented and filesystem behavior is tested; installing a template does not prove host compatibility.
+
+## Demo usability correction — 2026-10-07
+
+The user reported an unclear and apparently inert demo. The two fixture entries are now ready named demo responders, and the TUI marks demo mode explicitly. The command palette exposes one /benchmark entry, with legacy aliases retained only for typed commands. Empty home Enter chooses a category; model Enter uses the highlighted model; review Enter starts with defaults. Advanced limits are behind a. Space still enables explicit multi-model selection. Opening /models without a suite leads to choosing a category before a run. --plain launches the real TUI instead of exiting with help. npm run demo rebuilds and launches the offline demo.
+
+Verification: 87 tests / 17 files passed; typecheck, lint and build passed. New real-CLI ConPTY test launches --plain, selects a category/model, starts a twelve-task synthetic run, exits and reads its completed persisted history. Normal local discovery found no Ollama/LM Studio server in the checked sandbox context; hosted calls remained disabled and no paid calls were made. Demo functionality does not establish live model compatibility.
+Independent review: no actionable correctness or consent regressions. Reviewer ran the final renderer, real CLI terminal workflow and headless CLI cases: 16/16 tests passed across three files. Final scoped TUI checks: 13/13 passed across three files.
