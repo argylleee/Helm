@@ -1,0 +1,256 @@
+import { render } from "ink-testing-library";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type {
+  Config,
+  DiscoveredModel,
+  Report,
+  RunOptions,
+  RunPlan,
+} from "../../src/domain/contracts.js";
+import { App, type TuiService } from "../../src/tui/index.js";
+
+const config: Config = {
+  schemaVersion: "1.0",
+  dataDir: "/fixture",
+  offline: true,
+  retainResponses: false,
+  reducedMotion: true,
+  updateIntervalHours: 24,
+  autoUpdate: false,
+  ollamaUrl: "http://localhost:11434",
+  lmstudioUrl: "http://localhost:1234",
+  lmstudioKeyEnv: "LM_KEY",
+  openaiKeyEnv: "OPENAI_KEY",
+  anthropicKeyEnv: "ANTHROPIC_KEY",
+  registryUrl: null,
+  registryKeys: {},
+};
+const model: DiscoveredModel = {
+  provider: "fixture",
+  modelId: "reference",
+  displayName: "Synthetic fixture",
+  availability: "unknown",
+  capabilities: { text: "unknown" },
+  isLocal: true,
+  contextLength: null,
+  observedAt: "2026-10-07",
+  snapshot: "synthetic",
+  adapterVersion: "1.0",
+  harness: "fixture",
+  metadata: { synthetic: true },
+};
+function service(): TuiService {
+  return {
+    config,
+    models: vi.fn(async () => ({ models: [model], warnings: [] })),
+    propose: vi.fn(() => ({
+      suites: ["coding"],
+      reasons: ["Fixture proposal"],
+      assumptions: ["Static tasks"],
+      supported: true,
+    })),
+    plan: vi.fn(async (_suites, _models, options: RunOptions) => ({
+      generations: [],
+      models: [model],
+      options,
+      tasks: [],
+      requestCount: 0,
+      warnings: ["SYNTHETIC TEST FIXTURE"],
+    })),
+    run: vi.fn(
+      async (plan: RunPlan): Promise<Report> => ({
+        schemaVersion: "1.0",
+        run: {
+          schemaVersion: "1.0",
+          id: "synthetic-run",
+          createdAt: "2026-10-07",
+          finishedAt: "2026-10-07",
+          status: "completed",
+          generations: [],
+          models: plan.models,
+          options: plan.options,
+          runtime: "fixture",
+          environment: { synthetic: true },
+          trials: [],
+          warnings: [],
+        },
+        summaries: [],
+        recommendation: {
+          policyVersion: "1.0",
+          status: "insufficient_evidence",
+          winners: [],
+          commonTasks: 0,
+          reason: "Synthetic fixture; insufficient evidence",
+          criterion: "correctness",
+          excludedTrials: 0,
+        },
+      }),
+    ),
+    history: vi.fn(async () => []),
+    results: vi.fn(async () => {
+      throw new Error("Unavailable fixture");
+    }),
+    doctor: vi.fn(async () => ({ status: "fixture" })),
+    update: vi.fn(async () => ({ configured: false })),
+    close: vi.fn(async () => {}),
+  };
+}
+const pause = () => new Promise((resolve) => setTimeout(resolve, 40));
+const instances: Array<ReturnType<typeof render>> = [];
+afterEach(() => {
+  for (const instance of instances.splice(0)) instance.unmount();
+  vi.unstubAllEnvs();
+});
+function mount(stub = service(), width = 80) {
+  const instance = render(<App service={stub} width={width} plain />);
+  instances.push(instance);
+  return { stub, instance };
+}
+
+describe("TUI state and keyboard contracts", () => {
+  it("renders responsive, plain, offline home without fabricated metrics", () => {
+    for (const width of [100, 70, 40]) {
+      const { instance } = mount(service(), width);
+      const frame = instance.lastFrame()!;
+      expect(frame).toContain("HELM / home");
+      expect(frame).toContain("OFFLINE");
+      expect(frame).not.toContain("89%");
+      expect(frame).not.toContain("\u001b[");
+    }
+  });
+  it("restores composer and focus after filtered palette escape", async () => {
+    const { instance } = mount();
+    await pause();
+    instance.stdin.write("/");
+    await pause();
+    expect(instance.lastFrame()).toContain("Command palette");
+    instance.stdin.write("doc");
+    await pause();
+    expect(instance.lastFrame()).toContain("/doctor");
+    instance.stdin.write("\u001b");
+    await pause();
+    expect(instance.lastFrame()).toContain("HELM / home");
+    expect(instance.lastFrame()).not.toContain("Command palette");
+  });
+  it("routes proposal, model selection and explicit reviewed run through the service", async () => {
+    const { instance, stub } = mount();
+    await pause();
+    instance.stdin.write("Python debugging");
+    instance.stdin.write("\r");
+    await pause();
+    expect(stub.propose).toHaveBeenCalledWith("Python debugging");
+    expect(instance.lastFrame()).toContain("Proposed: coding");
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("SYNTHETIC FIXTURE");
+    instance.stdin.write(" ");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("Run review");
+    expect(stub.run).not.toHaveBeenCalled();
+    for (let i = 0; i < 9; i++) {
+      instance.stdin.write("\t");
+      await pause();
+    }
+    instance.stdin.write("\r");
+    await pause();
+    expect(stub.run).toHaveBeenCalledTimes(1);
+    expect(instance.lastFrame()).toContain("synthetic-run");
+    expect(instance.lastFrame()).toContain("insufficient evidence");
+  });
+  it("shows no models and safe provider errors", async () => {
+    const stub = service();
+    stub.models = vi.fn(async () => ({ models: [], warnings: ["Local server offline"] }));
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("/");
+    await pause();
+    instance.stdin.write("models");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("No models discovered");
+    expect(instance.lastFrame()).toContain("Local server offline");
+  });
+  it("prevents selection of catalog-only harness models", async () => {
+    const stub = service();
+    stub.models = vi.fn(async () => ({
+      models: [
+        { ...model, availability: "catalog_only" as const, harness: "opencode-harness" as const },
+      ],
+      warnings: [],
+    }));
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("/");
+    await pause();
+    instance.stdin.write("models");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    instance.stdin.write(" ");
+    await pause();
+    expect(instance.lastFrame()).toContain("Catalog-only harnesses remain gated");
+    expect(stub.plan).not.toHaveBeenCalled();
+  });
+  it("sanitizes terminal escape sequences in untrusted model identities", async () => {
+    const stub = service();
+    stub.models = vi.fn(async () => ({
+      models: [{ ...model, modelId: "evil\u001b[2Jname" }],
+      warnings: [],
+    }));
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("/");
+    await pause();
+    instance.stdin.write("models");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("evilname");
+    expect(instance.lastFrame()).not.toContain("\u001b[2J");
+  });
+  it("cancels active run then waits for persistence before second Ctrl+C exit", async () => {
+    const stub = service();
+    let settle: (() => void) | undefined;
+    let cancelled = false;
+    const original = stub.run;
+    stub.run = vi.fn(
+      (plan, signal) =>
+        new Promise<Report>((resolve) => {
+          signal.addEventListener("abort", () => {
+            cancelled = true;
+            settle = () => void original(plan, signal).then(resolve);
+          });
+        }),
+    );
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("coding");
+    instance.stdin.write("\r");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    instance.stdin.write(" ");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    for (let i = 0; i < 9; i++) {
+      instance.stdin.write("\t");
+      await pause();
+    }
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("RUNNING");
+    instance.stdin.write("\u0003");
+    await pause();
+    expect(cancelled).toBe(true);
+    expect(instance.lastFrame()).toContain("saving partial results");
+    instance.stdin.write("\u0003");
+    await pause();
+    expect(instance.lastFrame()).toContain("Waiting for cancellation");
+    settle?.();
+    await pause();
+  });
+});
