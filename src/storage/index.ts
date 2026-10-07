@@ -49,6 +49,7 @@ export class SqliteStore implements ResultStore {
     return this.initializing;
   }
   private failPending(): void {
+    this.closed = true;
     for (const request of this.pending.values())
       request.reject(new HelmError("StorageError", "Storage worker stopped unexpectedly."));
     this.pending.clear();
