@@ -12,6 +12,7 @@ import type {
 } from "../domain/contracts.js";
 import { HelmError } from "../domain/errors.js";
 import { discovered } from "./index.js";
+import { CodexTextHarness, CODEX_POLICY } from "./codex-harness.js";
 
 const catalogSchema = z.object({
   data: z
@@ -54,7 +55,7 @@ const disabledFeatures = [
   "skill_search",
 ];
 
-async function executable(): Promise<string> {
+export async function codexExecutable(): Promise<string> {
   const supplied = process.env.HELM_CODEX_EXECUTABLE;
   if (supplied) {
     if (/\.(cmd|bat|ps1)$/i.test(supplied))
@@ -90,7 +91,7 @@ async function executable(): Promise<string> {
 /** Read-only RPCs only. Codex owns authentication; no credential files or login RPCs. */
 export function codexCatalogTransport(spawnProcess: typeof spawn = spawn): CodexCatalogTransport {
   return async (signal) => {
-    const binary = await executable();
+    const binary = await codexExecutable();
     return new Promise((resolve, reject) => {
       const child = spawnProcess(
         binary,
@@ -255,6 +256,12 @@ export class CodexProvider implements ModelProvider {
   constructor(
     private readonly offline: boolean | Pick<Config, "offline"> = false,
     private readonly transport: CodexCatalogTransport = readCodexCatalog,
+    private readonly harness: Pick<CodexTextHarness, "selectors" | "run"> = new CodexTextHarness(
+      undefined,
+      undefined,
+      transport,
+    ),
+    private readonly allowRemote = false,
   ) {}
   async discover(signal?: AbortSignal): Promise<DiscoveredModel[]> {
     if (typeof this.offline === "boolean" ? this.offline : this.offline.offline)
@@ -267,28 +274,43 @@ export class CodexProvider implements ModelProvider {
     try {
       const response = await this.transport(signal ? AbortSignal.any([signal, timeout]) : timeout);
       const account = z
-        .object({ account: z.object({ type: z.string() }).nullable() })
+        .object({
+          account: z.object({ type: z.string(), planType: z.string().optional() }).nullable(),
+        })
         .parse(response.account);
       if (!account.account)
         throw new HelmError("AuthenticationRequired", "Sign in through Codex before using Helm.", {
           provider: this.id,
         });
+      let executableModels = new Set<string>();
+      let diagnostic = "Selected model is not in the audited Codex harness catalog.";
+      try {
+        executableModels = await this.harness.selectors(
+          response.account,
+          signal ? AbortSignal.any([signal, timeout]) : timeout,
+        );
+      } catch (error) {
+        diagnostic = error instanceof HelmError ? error.message : "Codex harness preflight failed.";
+      }
       return response.pages
         .flatMap((page) => catalogSchema.parse(page).data)
         .filter((model) => !model.hidden)
         .map((model) => ({
           ...discovered(this.id, model.model, model, false, "codex-harness"),
           displayName: model.displayName,
-          availability: "catalog_only" as const,
+          availability: executableModels.has(model.model)
+            ? ("unknown" as const)
+            : ("catalog_only" as const),
           metadata: {
             platform: "Codex",
             authentication: account.account?.type,
+            planType: account.account?.planType ?? null,
             defaultReasoningEffort: model.defaultReasoningEffort,
             reasoningEfforts: model.supportedReasoningEfforts.map(
               (effort) => effort.reasoningEffort,
             ),
-            executionDiagnostic:
-              "Benchmark execution is unavailable until the Codex harness can enforce tool and configuration isolation.",
+            harnessPolicy: CODEX_POLICY,
+            executionDiagnostic: executableModels.has(model.model) ? null : diagnostic,
           },
         }));
     } catch (error) {
@@ -299,12 +321,12 @@ export class CodexProvider implements ModelProvider {
       throw new HelmError("MalformedResponse", "Invalid Codex model catalog.");
     }
   }
-  async health(): Promise<{ status: "degraded" | "unavailable"; details: string }> {
+  async health(): Promise<{ status: "ok" | "degraded" | "unavailable"; details: string }> {
     try {
       const models = await this.discover();
       return {
-        status: "degraded",
-        details: `Signed in · ${models.length} platform models · benchmark execution unavailable`,
+        status: models.some((model) => model.availability !== "catalog_only") ? "ok" : "degraded",
+        details: `Signed in · ${models.length} platform models · ${models.filter((model) => model.availability !== "catalog_only").length} ready to test`,
       };
     } catch (error) {
       return {
@@ -313,17 +335,40 @@ export class CodexProvider implements ModelProvider {
       };
     }
   }
-  async probe(_model: DiscoveredModel, _signal: AbortSignal): Promise<DiscoveredModel> {
-    throw this.executionError();
-  }
-  async generate(_request: GenerationRequest, _signal: AbortSignal): Promise<GenerationResult> {
-    throw this.executionError();
-  }
-  private executionError() {
-    return new HelmError(
-      "ModelCatalogOnly",
-      "Codex models are discovered through your platform account. Benchmark execution is unavailable until tool and configuration isolation is verified; no model request was made.",
-      { provider: this.id },
+  async probe(model: DiscoveredModel, signal: AbortSignal): Promise<DiscoveredModel> {
+    await this.generate(
+      {
+        model,
+        prompt: "Reply with OK only.",
+        maxOutputTokens: 16,
+        timeoutMs: 60000,
+        reasoningEffort: "low",
+      },
+      signal,
     );
+    return {
+      ...model,
+      availability: "callable",
+      capabilities: { ...model.capabilities, text: "supported" },
+      observedAt: new Date().toISOString(),
+    };
+  }
+  async generate(request: GenerationRequest, signal: AbortSignal): Promise<GenerationResult> {
+    if (typeof this.offline === "boolean" ? this.offline : this.offline.offline)
+      throw new HelmError("NetworkDisabled", "Codex execution is unavailable in local-only mode.");
+    if (request.model.availability === "catalog_only")
+      throw new HelmError(
+        "ModelCatalogOnly",
+        typeof request.model.metadata.executionDiagnostic === "string"
+          ? request.model.metadata.executionDiagnostic
+          : "This model is unavailable in the verified Codex harness; no request was made.",
+        { provider: this.id },
+      );
+    if (!this.allowRemote)
+      throw new HelmError(
+        "NetworkDisabled",
+        "Codex benchmark requests require explicit platform authorization.",
+      );
+    return this.harness.run(request, signal);
   }
 }

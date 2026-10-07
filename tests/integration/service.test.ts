@@ -66,6 +66,20 @@ it("compares actual scheduled shared anchors and strips retained raw outputs", a
   await expect(service.compare([first.id, fourth.id])).rejects.toMatchObject({
     data: { code: "IncompatibleComparison" },
   });
+  const differentEffort = planRun(generations, models, {
+    ...defaultOptions,
+    reasoningEffort: "high",
+  });
+  const fifth = await executeRun(differentEffort, [provider], store, new AbortController().signal);
+  await expect(service.compare([first.id, fifth.id])).rejects.toMatchObject({
+    data: { code: "IncompatibleComparison" },
+  });
+  for (const trial of second.trials)
+    trial.parameters.comparison = { adapter: { harness: "different-policy" } };
+  await store.finalizeRun(second);
+  await expect(service.compare([first.id, second.id])).rejects.toMatchObject({
+    data: { code: "IncompatibleComparison" },
+  });
 });
 
 it("keeps compatible newer-schema history readable through the application service", async () => {

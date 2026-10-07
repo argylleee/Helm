@@ -375,6 +375,17 @@
         "options": {
           "type": "object",
           "properties": {
+            "reasoningEffort": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "ultra"
+              ]
+            },
             "profile": {
               "type": "string",
               "enum": [

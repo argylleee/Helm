@@ -25,5 +25,5 @@ it("names catalog models without claiming they can run", () => {
         availability: "catalog_only",
       },
     ]),
-  ).toContain("Catalog available; execution pending");
+  ).toContain("Execution unavailable");
 });

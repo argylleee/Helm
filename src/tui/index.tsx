@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { Box, Text, render, useApp, useInput, useWindowSize } from "ink";
 import { useEffect, useRef, useState } from "react";
 import type {
@@ -56,6 +57,7 @@ export const defaultOptions: RunOptions = {
   maxOutputTokens: 1024,
   seed: 42,
   allowRemote: false,
+  reasoningEffort: "low",
 };
 type Screen =
   | "home"
@@ -276,11 +278,11 @@ export function App({
       setAdvancedReview(false);
       setCursor(0);
     });
-  const start = () => {
-    if (!plan || busy || active.current) return;
+  const start = (approvedPlan = plan) => {
+    if (!approvedPlan || busy || active.current || !mounted.current) return;
     if (
-      plan.models.some((model) => model.isLocal !== true && model.harness !== "fixture") &&
-      !options.allowRemote
+      approvedPlan.models.some((model) => model.isLocal !== true && model.harness !== "fixture") &&
+      !approvedPlan.options.allowRemote
     ) {
       setError(
         "Remote models require explicit consent. Toggle remote authorization, then rebuild the review.",
@@ -296,9 +298,9 @@ export function App({
     cancelling.current = false;
     setScreen("running");
     setError("");
-    setProgress({ completed: 0, total: plan.requestCount });
+    setProgress({ completed: 0, total: approvedPlan.requestCount });
     void service
-      .run(plan, controller.current.signal, (event) => {
+      .run(approvedPlan, controller.current.signal, (event) => {
         if (mounted.current)
           setProgress((previous) => ({
             completed: event.completed ?? previous.completed,
@@ -428,7 +430,7 @@ export function App({
           ? runs.length
           : screen === "review"
             ? advancedReview
-              ? 10
+              ? 11
               : 1
             : screen === "benchmarks"
               ? 4
@@ -503,7 +505,10 @@ export function App({
           } else
             setError(
               highlighted?.provider === "codex"
-                ? "Codex benchmark execution is not enabled yet. Discovery confirms your platform catalog, not a completed benchmark."
+                ? clean(
+                    highlighted.metadata.executionDiagnostic ??
+                      "This Codex model is unavailable in the verified harness.",
+                  )
                 : "Choose an available model before continuing.",
             );
         }
@@ -516,8 +521,25 @@ export function App({
       }
       if (!advancedReview) {
         if (key.return) {
-          if (plan && JSON.stringify(plan.options) === JSON.stringify(options)) start();
-          else buildPlan();
+          if (plan && isDeepStrictEqual(plan.options, options)) {
+            if (
+              plan.models.some((model) => model.provider === "codex") &&
+              plan.models.every(
+                (model) =>
+                  model.isLocal === true ||
+                  model.provider === "codex" ||
+                  model.harness === "fixture",
+              ) &&
+              !options.allowRemote &&
+              !settings.offline
+            ) {
+              const approvedOptions = { ...options, allowRemote: true };
+              const approved = { ...plan, options: approvedOptions };
+              setOptions(approvedOptions);
+              setPlan(approved);
+              start(approved);
+            } else start();
+          } else buildPlan();
         }
         return;
       }
@@ -531,12 +553,13 @@ export function App({
         "maxRequests",
         "maxOutputTokens",
         "allowRemote",
+        "reasoningEffort",
         "start",
       ];
       const field = fields[cursor];
       if (key.return || input === " " || key.leftArrow || key.rightArrow) {
         if (field === "start") {
-          if (plan && JSON.stringify(plan.options) === JSON.stringify(options)) start();
+          if (plan && isDeepStrictEqual(plan.options, options)) start();
           else buildPlan();
           return;
         }
@@ -550,6 +573,13 @@ export function App({
           } else if (field === "mode") {
             const modes = ["mixed", "stable", "fresh"] as const;
             next.mode = modes[(modes.indexOf(previous.mode) + 1) % 3]!;
+          } else if (field === "reasoningEffort") {
+            const efforts = ["low", "medium", "high", "xhigh", "max", "ultra"] as const;
+            next.reasoningEffort =
+              efforts[
+                (efforts.indexOf(previous.reasoningEffort ?? "low") + delta + efforts.length) %
+                  efforts.length
+              ]!;
           } else if (field === "allowRemote")
             next.allowRemote = !previous.allowRemote && !settings.offline;
           else if (field === "taskCap")
@@ -619,6 +649,7 @@ export function App({
     "maxRequests",
     "maxOutputTokens",
     "allowRemote",
+    "reasoningEffort",
   ] as const;
   const titles: Record<Screen, string> = {
     home: "Compare models for your task",
@@ -644,6 +675,7 @@ export function App({
     maxRequests: "Request budget",
     maxOutputTokens: "Output token limit",
     allowRemote: "Allow platform / remote usage",
+    reasoningEffort: "Reasoning effort",
     offline: "Local-only mode",
     retainResponses: "Save full responses",
     reducedMotion: "Reduced motion",
@@ -706,9 +738,7 @@ export function App({
             <>
               <Text dimColor>Describe the work you want a model to do.</Text>
               {service.platform === "codex" && (
-                <Text dimColor>
-                  Codex catalog is available. Benchmark execution is still under development.
-                </Text>
+                <Text dimColor>Compare models through your signed-in Codex account.</Text>
               )}
               {service.demo && (
                 <Text>Demo answers only. Enter with an empty prompt to choose a benchmark.</Text>
@@ -778,7 +808,9 @@ export function App({
                     {model.harness === "fixture"
                       ? "[SYNTHETIC FIXTURE · ready]"
                       : model.provider === "codex"
-                        ? "· Codex · execution pending"
+                        ? model.availability === "catalog_only"
+                          ? "· unavailable"
+                          : "· Codex · ready to test"
                         : `${model.availability === "unknown" ? "not checked" : model.availability} · ${model.isLocal === true ? "local" : "remote"}`}
                   </Text>
                 );
@@ -793,7 +825,7 @@ export function App({
                 <Text>Demo only: generated test answers, no real AI model or API call.</Text>
               ) : models.some((model) => model.provider === "codex") ? (
                 <Text dimColor>
-                  Your Codex account supplies this catalog. Benchmark execution is not enabled yet.
+                  Select models to compare. Starting a run uses your Codex allowance.
                 </Text>
               ) : (
                 <Text>Unchecked models are probed when you authorize the run.</Text>
@@ -813,11 +845,23 @@ export function App({
                 {options.profile === "quick" ? "Quick preview" : "Standard run"} · {options.taskCap}{" "}
                 tasks per suite · {options.repeats} repeat(s) · timeout {options.timeoutMs / 1000}s
               </Text>
+              {plan?.models.some((model) => model.provider === "codex") && (
+                <Text>Reasoning effort: {options.reasoningEffort ?? "low"}</Text>
+              )}
               {plan?.models.some((model) => model.harness === "fixture") && (
                 <Text>DEMO: synthetic results. No real model performance is measured.</Text>
               )}
               {plan?.models.some((model) => model.isLocal !== true) && (
-                <Text>Remote calls can incur charges. Press a to authorize remote usage.</Text>
+                <Text>
+                  {plan.models.every(
+                    (model) =>
+                      model.isLocal === true ||
+                      model.provider === "codex" ||
+                      model.harness === "fixture",
+                  )
+                    ? "Press Enter to authorize these requests using your Codex allowance."
+                    : "Remote calls can incur charges. Press a to authorize remote usage."}
+                </Text>
               )}
               {advancedReview &&
                 reviewFields.map((field, index) => (
@@ -827,8 +871,8 @@ export function App({
                 ))}
               <Box marginTop={1}>
                 <Text bold color={color}>
-                  {!advancedReview || cursor === 9 ? ">" : " "}{" "}
-                  {JSON.stringify(plan?.options) === JSON.stringify(options)
+                  {!advancedReview || cursor === 10 ? ">" : " "}{" "}
+                  {isDeepStrictEqual(plan?.options, options)
                     ? "Start benchmark"
                     : "Rebuild review with changed options"}
                 </Text>

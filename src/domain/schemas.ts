@@ -144,6 +144,7 @@ export const configSchema = z
   })
   .strict();
 export const runOptionsSchema = z.object({
+  reasoningEffort: z.enum(["low", "medium", "high", "xhigh", "max", "ultra"]).optional(),
   profile: z.enum(["quick", "standard"]),
   mode: z.enum(["mixed", "stable", "fresh"]),
   taskCap: z.number().int().min(1).max(128),

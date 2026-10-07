@@ -108,6 +108,45 @@ function mount(stub = service(), width = 80) {
 }
 
 describe("TUI state and keyboard contracts", () => {
+  it("authorizes Codex allowance only after the reviewed start action", async () => {
+    const stub = service();
+    stub.config = { ...config, offline: false };
+    const platformModel = {
+      ...model,
+      provider: "codex",
+      modelId: "gpt-6.1-sol",
+      displayName: "GPT-6.1-Sol",
+      harness: "codex-harness" as const,
+      isLocal: false,
+    };
+    stub.models = vi.fn(async () => ({ models: [platformModel], warnings: [] }));
+    stub.plan = vi.fn(async (_suites, _models, options) => ({
+      generations: [],
+      models: [platformModel],
+      options: Object.fromEntries(Object.entries(options).reverse()) as RunOptions,
+      tasks: [],
+      requestCount: 2,
+      warnings: [],
+    }));
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("coding");
+    await pause();
+    instance.stdin.write("\r");
+    await vi.waitFor(() => expect(instance.lastFrame()).toContain("Proposed: coding"));
+    instance.stdin.write("\r");
+    await vi.waitFor(() => expect(instance.lastFrame()).toContain("GPT-6.1-Sol"));
+    instance.stdin.write("\r");
+    await vi.waitFor(() => expect(instance.lastFrame()).toContain("Review benchmark"));
+    expect(instance.lastFrame()?.replace(/\s+/g, " ")).toContain(
+      "authorize these requests using your Codex allowance",
+    );
+    expect(stub.run).not.toHaveBeenCalled();
+    instance.stdin.write("\r");
+    await vi.waitFor(() => expect(stub.run).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(stub.run).mock.calls[0]![0].options.allowRemote).toBe(true);
+    expect(stub.plan).toHaveBeenCalledTimes(1);
+  });
   it("offers one benchmark menu action and a direct start without advanced settings", async () => {
     const { instance, stub } = mount();
     await pause();

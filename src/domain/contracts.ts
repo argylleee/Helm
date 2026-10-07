@@ -17,6 +17,7 @@ export type GenerationRequest = {
   prompt: string;
   system?: string;
   temperature?: number;
+  reasoningEffort?: "low" | "medium" | "high" | "xhigh" | "max" | "ultra";
   maxOutputTokens: number;
   timeoutMs: number;
 };
@@ -36,6 +37,11 @@ export interface ModelProvider {
   discover(signal?: AbortSignal): Promise<DiscoveredModel[]>;
   probe(model: DiscoveredModel, signal: AbortSignal): Promise<DiscoveredModel>;
   generate(request: GenerationRequest, signal: AbortSignal): Promise<GenerationResult>;
+}
+/** Platform execution is an agent harness, distinct from a direct model API. */
+export interface AgentAdapter {
+  readonly executionClass: "codex-harness" | "opencode-harness";
+  run(request: GenerationRequest, signal: AbortSignal): Promise<GenerationResult>;
 }
 export type Evaluation = { valid: boolean; correctness: number | null; evidence: string[] };
 export interface Evaluator {

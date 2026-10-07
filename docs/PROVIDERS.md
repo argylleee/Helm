@@ -1,5 +1,15 @@
 # Provider setup and compatibility
 
+## Codex platform (default)
+
+Sign in through Codex and run Helm. No separate API key or local LLM server is required. Discovery reads the managed model catalog without generating text. Select models in the terminal UI; Enter on Run review explicitly authorizes requests using your Codex allowance. Headless runs require `--allow-remote`, explicit models, task cap, repeats, timeout and request budget. `--effort low` is the default and is recorded for comparison.
+
+The text-only harness is gated to native `codex-cli 0.160.1`, personal ChatGPT plans and absent inherited machine configuration. Unsupported versions, managed accounts/configuration and macOS remain catalog-only with concrete diagnostics. User/project configuration, instructions, shell/editing tools, MCP, plugins, hooks, apps and network tools are denied using a source-audited static model catalog and fixed invocation flags. Each task uses an empty temporary working directory and ephemeral conversation; Helm never executes generated code.
+
+Helm records a separate `codex-harness` execution class, policy/instruction identity, requested reasoning effort and source-tagged usage. The native JSON event stream does not expose an effective model revision/effort, and hard output-token/temperature settings are unsupported. Timeout and byte limits are enforced. Generation/stream retries are disabled; native authentication recovery can independently replay an unauthorized HTTP request. Maximum requests therefore limits harness invocations, not exact HTTP attempts, tokens or cost.
+
+On 2026-10-08, an explicit Sol probe and a real quick comparison of `gpt-6.1-sol` and `gpt-6-astra` completed on Windows: 12 common coding tasks per model, one repeat, low reasoning effort, all 24 trials valid and correct. This small static JavaScript code-reading sample cannot establish general coding ability or a best model. See the execution handoff for the recorded run ID and evidence.
+
 ## Local runtimes
 
 Start Ollama separately with a model you already downloaded; default URL is `http://127.0.0.1:11434`. Helm uses `/api/tags` and non-streaming `/api/generate`. It does not download or pull models.

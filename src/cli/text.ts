@@ -72,7 +72,7 @@ export function commandText(command: string, value: unknown): string {
       ...(Array.isArray(value) && value.length
         ? value.map(
             (model) =>
-              `${sanitize(model.displayName)}  ·  ${model.availability === "catalog_only" ? "Catalog available; execution pending" : model.availability === "unknown" ? "Not probed" : model.availability}\n  ${sanitize(model.provider)}/${sanitize(model.modelId)}`,
+              `${sanitize(model.displayName)}  ·  ${model.availability === "catalog_only" ? "Execution unavailable" : model.availability === "unknown" ? "Ready to test; not probed" : model.availability}\n  ${sanitize(model.provider)}/${sanitize(model.modelId)}${model.availability === "catalog_only" && typeof model.metadata?.executionDiagnostic === "string" ? `\n  ${sanitize(model.metadata.executionDiagnostic)}` : ""}`,
           )
         : ["No models connected.", "Run helm-eval doctor to check provider setup."]),
       "",

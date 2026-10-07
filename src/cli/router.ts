@@ -141,6 +141,11 @@ export async function main(argv = process.argv): Promise<void> {
       .option("--concurrency <count>", "parallel requests", "1")
       .option("--max-requests <count>", "total request budget including probes")
       .option("--max-output-tokens <count>", "requested output bound", "1024")
+      .option(
+        "--effort <level>",
+        "Codex reasoning effort: low, medium, high, xhigh, max, ultra",
+        "low",
+      )
       .option("--seed <number>", "recorded selection/order seed", "42")
       .option("--yes", "run without interactive confirmation")
       .option("--no-confirm", "alias of --yes; requires explicit limits")
@@ -170,6 +175,7 @@ export async function main(argv = process.argv): Promise<void> {
       deadlineMs: Number(input.deadline),
       maxRequests: Number(input.maxRequests ?? 4096),
       maxOutputTokens: Number(input.maxOutputTokens),
+      reasoningEffort: input.effort,
       seed: Number(input.seed),
       allowRemote: Boolean(input.allowRemote),
     });

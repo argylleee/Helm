@@ -382,7 +382,8 @@ export function createProviders(
   config: Config,
   options: { allowRemote?: boolean; fetch?: typeof fetch; platform?: "codex" | "direct" } = {},
 ): ModelProvider[] {
-  if (options.platform !== "direct") return [new CodexProvider(config)];
+  if (options.platform !== "direct")
+    return [new CodexProvider(config, undefined, undefined, Boolean(options.allowRemote))];
   return [
     new HttpProvider("ollama", config, options),
     new HttpProvider("lmstudio", config, options),

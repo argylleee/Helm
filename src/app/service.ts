@@ -117,6 +117,8 @@ export class HelmService {
       throw new HelmError("InvalidInput", "Select explicit models with --model provider/id.");
     if (this.config.offline && options.allowRemote) options = { ...options, allowRemote: false };
     const generations = await this.registry.resolve(suites, generationIds);
+    if (modelKeys.some((key) => key.startsWith("codex/")) && !this.cachedModels.length)
+      await this.models();
     const models = modelKeys.map((key) => {
       const existing = this.cachedModels.find(
         (model) => `${model.provider}/${model.modelId}` === key,
@@ -130,7 +132,7 @@ export class HelmService {
       if (provider === "codex")
         throw new HelmError(
           "ModelCatalogOnly",
-          "Codex platform discovery is available; benchmark execution is not enabled until its isolated harness is verified.",
+          "The selected Codex model was not discovered. Refresh models or check platform setup.",
           { provider },
         );
       const localUrl =
@@ -228,6 +230,19 @@ export class HelmService {
           .sort((a, b) => a.key.localeCompare(b.key)),
         repeats: report.run.options.repeats,
         output: report.run.options.maxOutputTokens,
+        reasoningEffort: report.run.options.reasoningEffort ?? null,
+        parameters: [
+          ...new Set(
+            report.run.trials
+              .filter((trial) => common.includes(trial.taskDigest) && trial.status === "valid")
+              .map((trial) =>
+                JSON.stringify({
+                  model: `${trial.provider}/${trial.modelId}`,
+                  comparison: trial.parameters.comparison ?? null,
+                }),
+              ),
+          ),
+        ].sort(),
         concurrency: report.run.options.concurrency,
         timeoutMs: report.run.options.timeoutMs,
         deadlineMs: report.run.options.deadlineMs,

@@ -18,6 +18,18 @@ const catalog = () => ({
   pages: [{ data: [model], nextCursor: null }],
 });
 describe("Codex platform boundary", () => {
+  it("exposes eligible models as unprobed and requires consent before execution", async () => {
+    const catalogOnly = catalog();
+    const transport = vi.fn(async () => catalogOnly);
+    const harness = { selectors: vi.fn(async () => new Set(["gpt-6.1-sol"])), run: vi.fn() };
+    const provider = new CodexProvider(false, transport, harness);
+    const [model] = await provider.discover();
+    expect(model!.availability).toBe("unknown");
+    await expect(provider.probe(model!, new AbortController().signal)).rejects.toMatchObject({
+      data: { code: "NetworkDisabled" },
+    });
+    expect(harness.run).not.toHaveBeenCalled();
+  });
   it("uses catalog RPCs only and force-closes a child that ignores normal termination", async () => {
     const methods: string[] = [];
     const child = Object.assign(new EventEmitter(), {

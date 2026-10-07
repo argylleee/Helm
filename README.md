@@ -2,7 +2,9 @@
 
 A model benchmarking application with an interactive terminal UI and a headless JSON CLI. The primary workflow uses models available through your signed-in agent platform, beginning with Codex, and selects curated tests from your task description.
 
-**Current limitation:** real Codex catalog discovery works, including GPT-6.1 Sol and GPT-6 Astra. Codex benchmark execution is not enabled yet: tool and configuration isolation must be verified. This build is not production ready for platform benchmarking. Test fixtures are development checks, not model performance evidence.
+**Working platform flow:** describe your task, select Codex models, review the request count, and press Enter to authorize the comparison. No local model server or separate API key is needed. A real 12-task comparison of GPT-6.1 Sol and GPT-6 Astra completed through Codex sign-in on Windows. Both answered all 12 correctly; this quick sample does not establish a best model.
+
+Execution currently supports the audited native Codex CLI **0.160.1**, personal ChatGPT accounts, and machines without inherited system configuration. Other versions/configurations remain catalog-only with a diagnostic. macOS execution remains disabled pending isolation verification. Test fixtures are development checks, never model performance evidence.
 
 **Local development release:** `0.1.0`. The private package identity `@helm-local/helm-eval` is a local packaging placeholder. Nothing has been published to npm. The executable is `helm-eval`, avoiding Kubernetes Helm's `helm` command.
 
@@ -16,7 +18,7 @@ npm run build
 npm run start
 ```
 
-An interactive terminal opens the Ink TUI. Enter your task description to see a matching benchmark, or press Enter to choose one. **/models** reads your Codex catalog; **/doctor** checks platform access. Helm uses Codex's managed sign-in without reading or copying credential files. No local model server or separate API key is needed for that catalog.
+An interactive terminal opens the Ink TUI. Enter your task description to see a matching benchmark, or press Enter to choose one. Select models with Space, continue with Enter, then authorize the run on the review screen. **/models** reads your Codex catalog; **/doctor** checks platform access. Helm uses Codex's managed sign-in without reading or copying credential files. Runs consume your Codex allowance.
 
 The menu has one **/benchmark** entry. **/history** opens saved runs. `--plain` removes colors. Review and results show concise summaries; **d** reveals technical evidence. Direct local/API adapters remain available through `--platform direct`.
 
@@ -29,11 +31,16 @@ node dist/bin.js doctor --json
 node dist/bin.js models --json
 node dist/bin.js ask "Python debugging with JSON extraction" --json
 node dist/bin.js benchmarks --offline --json
+node dist/bin.js benchmark run coding --model codex/gpt-6.1-sol --model codex/gpt-6-astra --task-cap 12 --repeats 1 --timeout 60000 --max-requests 26 --effort low --allow-remote --yes --json
+node dist/bin.js results latest --format markdown --output report.md
+node dist/bin.js results latest --format html --output report.html
 ```
 
 `ask` proposes curated suites. It makes no model call unless `--run` is provided. Unsupported workflows abstain; coding suites cover static/code-reading tasks rather than repository repair execution.
 
-Development-only deterministic workflow checks (synthetic; excluded from real benchmark claims):
+The model IDs above must appear in your own catalog. The request budget includes explicit callability probes. Codex does not expose a hard output-token cap; Helm enforces timeout and output-byte limits. Native authentication recovery can replay an unauthorized HTTP request, so the budget counts harness invocations rather than exact HTTP attempts or monetary spend.
+
+Development-only deterministic workflow check (synthetic; excluded from real benchmark claims):
 
 ```powershell
 node dist/bin.js benchmark run coding structured --fixture --offline --json --model fixture/reference --model fixture/baseline --task-cap 12 --repeats 1 --timeout 1000 --max-requests 50 --yes
@@ -49,7 +56,7 @@ Quick runs use 12 tasks per selected suite once and produce preliminary measurem
 
 ## Providers and privacy
 
-Codex is the default platform. Discovery reads the installed app-server catalog and authentication type only. Models retain their actual selector and supported reasoning efforts. Catalog visibility does not establish successful generation. Codex results will carry a distinct `codex-harness` identity and cannot be ranked together with direct API results.
+Codex is the default platform. Discovery reads the installed app-server catalog, authentication type and plan category; it does not generate text. Models retain their actual selector and supported reasoning efforts. A successful explicit probe verifies callability for that context. Each benchmark task runs as an ephemeral, text-only turn in an empty temporary directory with tools, plugins, hooks and workspace instructions disabled. Codex results carry a distinct `codex-harness` identity and cannot be ranked together with direct API results. Unsupported output-token and temperature parameters are recorded explicitly.
 
 With `--platform direct`, Ollama and LM Studio use configured loopback HTTP endpoints. Helm never pulls models automatically. `probe provider/model` explicitly tests callability.
 

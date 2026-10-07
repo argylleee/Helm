@@ -103,6 +103,11 @@ export function planRun(
       ...(probes
         ? [`${probes} explicit callability probes are included in the request budget.`]
         : []),
+      ...(models.some((model) => model.provider === "codex")
+        ? [
+            "Codex uses your platform allowance. The request budget counts harness invocations; native authentication recovery HTTP attempts are not observable. Output-token and temperature controls are unsupported; timeout and response bytes remain bounded.",
+          ]
+        : []),
       ...(new Set(models.map((model) => model.harness)).size > 1
         ? ["Different harnesses are shown separately and cannot share a ranking."]
         : []),
@@ -244,6 +249,9 @@ export async function executeRun(
             prompt: task.prompt,
             ...(task.system ? { system: task.system } : {}),
             temperature: 0,
+            ...(model.provider === "codex"
+              ? { reasoningEffort: plan.options.reasoningEffort ?? "low" }
+              : {}),
             maxOutputTokens: plan.options.maxOutputTokens,
             timeoutMs: plan.options.timeoutMs,
           },
@@ -267,6 +275,9 @@ export async function executeRun(
           parameters: {
             ...response.parameters,
             comparison: {
+              ...(response.parameters.comparison
+                ? { adapter: response.parameters.comparison }
+                : {}),
               requested: response.parameters.requested ?? {},
               effective: response.parameters.effective ?? null,
               unsupported: response.parameters.unsupported ?? [],
