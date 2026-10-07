@@ -116,6 +116,37 @@ async function path() {
   return join(directory, "history.sqlite");
 }
 describe("worker SQLite store", () => {
+  it("persists immutable recommendations only for finalized runs", async () => {
+    const file = await path();
+    const first = store(file);
+    const recommendation = {
+      policyVersion: "1.0" as const,
+      status: "insufficient_evidence" as const,
+      winners: [],
+      commonTasks: 1,
+      reason: "Fixture evidence",
+      criterion: "correctness",
+      excludedTrials: 0,
+    };
+    await expect(first.recordRecommendation("unknown", recommendation)).rejects.toThrow(
+      "finalized run",
+    );
+    await first.beginRun(run());
+    await expect(first.recordRecommendation("run-1", recommendation)).rejects.toThrow(
+      "finalized run",
+    );
+    await first.finalizeRun({ ...run(), status: "completed" });
+    await first.recordRecommendation("run-1", recommendation);
+    await first.recordRecommendation("run-1", recommendation);
+    await expect(
+      first.recordRecommendation("run-1", { ...recommendation, reason: "Changed evidence" }),
+    ).rejects.toThrow("Immutable recommendation");
+    await first.close();
+    const second = store(file);
+    expect(await second.getRecommendation("run-1", "1.0")).toEqual(recommendation);
+    expect(await second.getRecommendation("run-1", "future")).toBeNull();
+    expect(await second.getRecommendation("unknown", "1.0")).toBeNull();
+  });
   it("recovers a forcibly killed process after stale-owner protection expires", async () => {
     const file = await path();
     const child = fork(fileURLToPath(new URL("./child-fixture.ts", import.meta.url)), [file], {
