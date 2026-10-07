@@ -7,7 +7,7 @@ import type {
   RunOptions,
   RunPlan,
 } from "../../src/domain/contracts.js";
-import { App, type TuiService } from "../../src/tui/index.js";
+import { App, defaultOptions, type TuiService } from "../../src/tui/index.js";
 
 const config: Config = {
   schemaVersion: "1.0",
@@ -108,6 +108,111 @@ function mount(stub = service(), width = 80) {
 }
 
 describe("TUI state and keyboard contracts", () => {
+  it("supports slash ask/benchmark/helm aliases and persists supported settings", async () => {
+    const stub = service();
+    stub.configure = vi.fn(async (changes) => ({ ...stub.config, ...changes }));
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("/ask coding");
+    instance.stdin.write("\r");
+    await pause();
+    expect(stub.propose).toHaveBeenCalledWith("coding");
+    expect(instance.lastFrame()).toContain("Proposed: coding");
+    instance.stdin.write("\u001b");
+    await pause();
+    instance.stdin.write("/benchmark");
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("HELM / benchmarks");
+    instance.stdin.write("\u001b");
+    await pause();
+    instance.stdin.write("/config");
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("persist toggle");
+    instance.stdin.write("\r");
+    await pause();
+    expect(stub.configure).toHaveBeenCalledWith({ offline: false });
+    expect(instance.lastFrame()).toContain("offline: false");
+    instance.stdin.write("\u001b");
+    await pause();
+    instance.stdin.write("/helm");
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("HELM / home");
+  });
+  it("exports reports through service and paginates all retained evidence", async () => {
+    const stub = service();
+    const plan = await stub.plan(["coding"], ["fixture/reference"], defaultOptions);
+    const report = await stub.run(plan, new AbortController().signal);
+    report.run.trials = Array.from({ length: 21 }, (_, index) => ({
+      runId: report.run.id,
+      provider: "fixture",
+      modelId: "reference",
+      taskId: `synthetic-task-${index}`,
+      taskDigest: "synthetic",
+      generationId: "synthetic",
+      trialIndex: 0,
+      status: "valid" as const,
+      correctness: 1,
+      elapsedMs: 0,
+      inputTokens: { value: null, source: "fixture", unit: "tokens" },
+      outputTokens: { value: null, source: "fixture", unit: "tokens" },
+      evidence: [`Synthetic evidence ${index}`],
+      responseDigest: null,
+      parameters: {},
+      error: null,
+      startedAt: "2026-10-07",
+      finishedAt: "2026-10-07",
+    }));
+    stub.results = vi.fn(async () => report);
+    stub.exportReport = vi.fn(async (_id, format) => ({
+      path: `/synthetic/reports/result.${format}`,
+    }));
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("/results");
+    instance.stdin.write("\r");
+    await pause();
+    expect(stub.results).toHaveBeenCalledWith("latest");
+    instance.stdin.write("h");
+    await pause();
+    expect(stub.exportReport).toHaveBeenCalledWith("synthetic-run", "html");
+    expect(instance.lastFrame()).toContain("Export saved:");
+    instance.stdin.write("e");
+    await pause();
+    expect(instance.lastFrame()).toContain("Evidence page 1/3");
+    instance.stdin.write("\u001b[B");
+    await pause();
+    expect(instance.lastFrame()).toContain("Evidence page 2/3");
+    instance.stdin.write("\u001b[B");
+    await pause();
+    expect(instance.lastFrame()).toContain("synthetic-task-20");
+    expect(instance.lastFrame()).toContain("Evidence page 3/3");
+  });
+  it("filters model list without changing selected identity", async () => {
+    const stub = service();
+    stub.models = vi.fn(async () => ({
+      models: [model, { ...model, modelId: "second" }],
+      warnings: [],
+    }));
+    const { instance } = mount(stub);
+    await pause();
+    instance.stdin.write("/models");
+    instance.stdin.write("\r");
+    await pause();
+    instance.stdin.write("f");
+    await pause();
+    instance.stdin.write("second");
+    await pause();
+    instance.stdin.write("\r");
+    await pause();
+    expect(instance.lastFrame()).toContain("fixture/second");
+    expect(instance.lastFrame()).not.toContain("fixture/reference");
+    instance.stdin.write(" ");
+    await pause();
+    expect(instance.lastFrame()).toContain("Selected 1/8");
+  });
   it("renders responsive, plain, offline home without fabricated metrics", () => {
     for (const width of [100, 70, 40]) {
       const { instance } = mount(service(), width);

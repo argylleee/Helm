@@ -37,6 +37,8 @@ export interface TuiService {
   results(id: string): Promise<Report>;
   doctor(): Promise<unknown>;
   update(action: "check" | "apply"): Promise<unknown>;
+  configure?(changes: Partial<Config>): Promise<Config>;
+  exportReport?(id: string, format: "json" | "markdown" | "html"): Promise<{ path: string }>;
   close(): Promise<void>;
 }
 export const defaultOptions: RunOptions = {
@@ -65,7 +67,7 @@ type Screen =
   | "doctor"
   | "help"
   | "benchmarks";
-const commands: Screen[] = [
+const commands = [
   "home",
   "models",
   "benchmarks",
@@ -74,6 +76,13 @@ const commands: Screen[] = [
   "registry",
   "doctor",
   "help",
+  "ask",
+  "benchmark",
+  "results",
+  "config",
+  "update",
+  "exit",
+  "helm",
 ];
 const clean = (value: unknown) =>
   sanitize(typeof value === "string" ? value : (JSON.stringify(value, null, 2) ?? "Unavailable"));
@@ -118,6 +127,11 @@ export function App({
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState({ completed: 0, total: 0 });
   const [evidence, setEvidence] = useState(false);
+  const [evidencePage, setEvidencePage] = useState(0);
+  const [modelFilter, setModelFilter] = useState("");
+  const [searchingModels, setSearchingModels] = useState(false);
+  const [settings, setSettings] = useState<Config>(service.config);
+  const [exportPath, setExportPath] = useState("");
   const controller = useRef<AbortController | null>(null);
   const active = useRef(false);
   const mounted = useRef(true);
@@ -155,6 +169,7 @@ export function App({
     setError("");
     setScreen(target);
     setDetails("");
+    setSearchingModels(false);
     if (target === "models")
       void operation(async () => {
         const result = await service.models();
@@ -174,12 +189,48 @@ export function App({
         setDetails(clean(await service.update("check")));
       });
   };
+  const runCommand = (raw: string) => {
+    const [cmd, ...args] = raw.trim().split(/\s+/);
+    if (cmd === "exit") {
+      if (active.current) {
+        controller.current?.abort();
+        quitAfterRun.current = true;
+      } else exit();
+      return;
+    }
+    if (cmd === "ask") {
+      navigate("home");
+      setComposer(args.join(" "));
+      if (args.length) {
+        try {
+          setProposal(service.propose(args.join(" ")));
+          setScreen("proposal");
+        } catch (cause) {
+          failure(cause);
+        }
+      }
+      return;
+    }
+    if (cmd === "benchmark" || cmd === "benchmarks") {
+      navigate("benchmarks");
+      return;
+    }
+    if (cmd === "results") {
+      void operation(async () => {
+        setReport(await service.results(args.join(" ") || "latest"));
+        setEvidencePage(0);
+        setScreen("results");
+      });
+      return;
+    }
+    const mapped =
+      cmd === "update" ? "registry" : cmd === "config" ? "settings" : cmd === "helm" ? "home" : cmd;
+    if (commands.includes(mapped!)) navigate(mapped as Screen);
+    else setError("Unknown command. Use /help.");
+  };
   const submit = () => {
     if (composerRef.current.startsWith("/")) {
-      const cmd = composerRef.current.slice(1).trim();
-      const mapped = cmd === "update" ? "registry" : cmd === "config" ? "settings" : cmd;
-      if (commands.includes(mapped as Screen)) navigate(mapped as Screen);
-      else setError("Unknown command. Use /help.");
+      runCommand(composerRef.current.slice(1));
       setComposer("");
       return;
     }
@@ -216,6 +267,9 @@ export function App({
     }
     controller.current = new AbortController();
     setReport(undefined);
+    setExportPath("");
+    setEvidence(false);
+    setEvidencePage(0);
     active.current = true;
     cancelling.current = false;
     setScreen("running");
@@ -285,7 +339,7 @@ export function App({
         const chosen = visibleCommands[cursor];
         setPalette(false);
         setFilter("");
-        if (chosen) navigate(chosen);
+        if (chosen) runCommand(chosen);
         return;
       }
       if (key.backspace || key.delete) setFilter((previous) => previous.slice(0, -1));
@@ -295,7 +349,7 @@ export function App({
       }
       return;
     }
-    if (input === "/" && composer === "" && !active.current) {
+    if (input === "/" && composer === "" && !active.current && !searchingModels) {
       screenBeforePalette.current = screen;
       cursorBeforePalette.current = cursor;
       setPalette(true);
@@ -311,21 +365,44 @@ export function App({
         setError("Ctrl+C cancels and saves the run.");
         return;
       }
-      if (evidence) setEvidence(false);
+      if (searchingModels) {
+        setSearchingModels(false);
+        setModelFilter("");
+      } else if (evidence) setEvidence(false);
       else navigate("home");
       return;
     }
     if (busy || active.current) return;
+    if (screen === "models" && searchingModels) {
+      if (key.return) setSearchingModels(false);
+      else if (key.backspace || key.delete) setModelFilter((previous) => previous.slice(0, -1));
+      else if (!key.ctrl && !key.meta)
+        setModelFilter((previous) => (previous + sanitize(input)).slice(0, 256));
+      setCursor(0);
+      return;
+    }
+    if (
+      screen === "results" &&
+      evidence &&
+      (key.upArrow || key.downArrow || key.pageUp || key.pageDown)
+    ) {
+      const pages = Math.max(1, Math.ceil((report?.run.trials.length ?? 0) / 10));
+      const delta = key.upArrow || key.pageUp ? -1 : 1;
+      setEvidencePage((previous) => (previous + delta + pages) % pages);
+      return;
+    }
     const choiceCount =
       screen === "models"
-        ? models.length
+        ? filteredModels.length
         : screen === "history"
           ? runs.length
           : screen === "review"
             ? 10
             : screen === "benchmarks"
               ? 4
-              : 1;
+              : screen === "settings"
+                ? 4
+                : 1;
     if (key.upArrow || key.downArrow || key.tab) {
       const delta = key.upArrow || (key.tab && key.shift) ? -1 : 1;
       setCursor(
@@ -349,8 +426,12 @@ export function App({
       });
       navigate("models");
     } else if (screen === "models") {
+      if (input === "f") {
+        setSearchingModels(true);
+        return;
+      }
       if (input === " ") {
-        const model = models[cursor];
+        const model = filteredModels[cursor];
         if (!model) return;
         const id = `${model.provider}/${model.modelId}`;
         if (["catalog_only", "unavailable"].includes(model.availability)) {
@@ -397,7 +478,7 @@ export function App({
             const modes = ["mixed", "stable", "fresh"] as const;
             next.mode = modes[(modes.indexOf(previous.mode) + 1) % 3]!;
           } else if (field === "allowRemote")
-            next.allowRemote = !previous.allowRemote && !service.config.offline;
+            next.allowRemote = !previous.allowRemote && !settings.offline;
           else if (field === "taskCap")
             next.taskCap = Math.min(128, Math.max(1, previous.taskCap + delta));
           else if (field === "repeats")
@@ -421,12 +502,39 @@ export function App({
         setReport(await service.results(runs[cursor]!.id));
         setScreen("results");
       });
-    else if (screen === "results" && input === "e") setEvidence((previous) => !previous);
+    else if (screen === "results" && input === "e") {
+      setEvidence((previous) => !previous);
+      setEvidencePage(0);
+    } else if (screen === "results" && ["j", "m", "h"].includes(input) && report)
+      void operation(async () => {
+        if (!service.exportReport) {
+          setError("Export unavailable in this host. Use helm-eval results --format.");
+          return;
+        }
+        const format = input === "j" ? "json" : input === "m" ? "markdown" : "html";
+        setExportPath((await service.exportReport(report.run.id, format)).path);
+      });
+    else if (screen === "settings" && (key.return || input === " "))
+      void operation(async () => {
+        if (!service.configure) {
+          setError("Persistent settings unavailable in this host. Use helm-eval config.");
+          return;
+        }
+        const field = settingFields[cursor]!;
+        const next = await service.configure({ [field]: !settings[field] });
+        setSettings(next);
+        if (next.offline) setOptions((previous) => ({ ...previous, allowRemote: false }));
+      });
     else if (screen === "registry" && input === "a")
       void operation(async () => {
         setDetails(clean(await service.update("apply")));
       });
   });
+
+  const filteredModels = models.filter((model) =>
+    `${model.provider}/${model.modelId}`.toLowerCase().includes(modelFilter.toLowerCase()),
+  );
+  const settingFields = ["offline", "retainResponses", "reducedMotion", "autoUpdate"] as const;
 
   const reviewFields = [
     "profile",
@@ -447,7 +555,7 @@ export function App({
       paddingX={narrow ? 0 : 1}
     >
       <Text bold color={color}>
-        HELM / {screen} {service.config.offline ? "[OFFLINE]" : "[LOCAL-FIRST]"}
+        HELM / {screen} {settings.offline ? "[OFFLINE]" : "[LOCAL-FIRST]"}
       </Text>
       <Text>
         {columns >= 80
@@ -501,11 +609,18 @@ export function App({
           )}
           {screen === "models" && (
             <>
-              <Text>Space: toggle · Enter: review · Selected {selected.length}/8</Text>
+              <Text>Space: toggle · Enter: review · f: search · Selected {selected.length}/8</Text>
+              <Text>
+                Search: {clean(modelFilter)}
+                {searchingModels ? "▌ Enter: finish · Esc: clear" : ""}
+              </Text>
               {models.length === 0 && !busy && (
                 <Text>No models discovered. Start a local server or inspect /doctor.</Text>
               )}
-              {models.map((model, index) => {
+              {models.length > 0 && filteredModels.length === 0 && (
+                <Text>No models match this search.</Text>
+              )}
+              {filteredModels.map((model, index) => {
                 const id = `${model.provider}/${model.modelId}`;
                 return (
                   <Text key={id}>
@@ -524,12 +639,14 @@ export function App({
             <>
               <Text bold>
                 Run review: {plan?.models.length ?? 0} models · {plan?.tasks.length ?? 0} tasks ·{" "}
-                {plan?.requestCount ?? 0} benchmark requests
+                {plan?.requestCount ?? 0} total requests (including probes)
               </Text>
               <Text>
                 Generations: {plan?.generations.map((generation) => generation.id).join(", ")}
               </Text>
-              <Text>Probes may add requests; remote calls can incur provider charges.</Text>
+              <Text>
+                Remote calls can incur provider charges. Probe requests are included in the budget.
+              </Text>
               {reviewFields.map((field, index) => (
                 <Text key={field}>
                   {cursor === index ? ">" : " "} {field}: {String(options[field])}
@@ -580,21 +697,27 @@ export function App({
                   Common tasks: {report.recommendation.commonTasks}; excluded trials:{" "}
                   {report.recommendation.excludedTrials}
                 </Text>
-                <Text>
-                  e: task evidence · Export: helm-eval results {report.run.id} --format
-                  json|markdown|html
-                </Text>
+                <Text>e: task evidence · j: export JSON · m: Markdown · h: HTML</Text>
                 {evidence &&
-                  report.run.trials.slice(0, 30).map((trial) => (
-                    <Text
-                      key={`${trial.provider}/${trial.modelId}/${trial.taskId}/${trial.trialIndex}`}
-                    >
-                      {clean(trial.taskId)} / {trial.status}:{" "}
-                      {trial.evidence.map(clean).join("; ") ||
-                        trial.error?.code ||
-                        "No retained evidence"}
-                    </Text>
-                  ))}
+                  report.run.trials
+                    .slice(evidencePage * 10, evidencePage * 10 + 10)
+                    .map((trial) => (
+                      <Text
+                        key={`${trial.provider}/${trial.modelId}/${trial.taskId}/${trial.trialIndex}`}
+                      >
+                        {clean(trial.taskId)} / {trial.status}:{" "}
+                        {trial.evidence.map(clean).join("; ") ||
+                          trial.error?.code ||
+                          "No retained evidence"}
+                      </Text>
+                    ))}
+                {evidence && (
+                  <Text>
+                    Evidence page {evidencePage + 1}/
+                    {Math.max(1, Math.ceil(report.run.trials.length / 10))} · Up/Down or PgUp/PgDn
+                  </Text>
+                )}
+                {exportPath && <Text>Export saved: {clean(exportPath)}</Text>}
               </>
             ) : (
               <Text>No result report available. Open History for durable run records.</Text>
@@ -613,17 +736,14 @@ export function App({
           )}
           {screen === "settings" && (
             <>
-              <Text>Settings (read-only)</Text>
+              <Text>Settings · Enter/Space: persist toggle</Text>
+              {settingFields.map((field, index) => (
+                <Text key={field}>
+                  {cursor === index ? ">" : " "} {field}: {String(settings[field])}
+                </Text>
+              ))}
               <Text>
-                Offline: {String(service.config.offline)} · Retain responses:{" "}
-                {String(service.config.retainResponses)}
-              </Text>
-              <Text>
-                Reduced motion: {String(service.config.reducedMotion)} · Automatic updates:{" "}
-                {String(service.config.autoUpdate)}
-              </Text>
-              <Text>
-                Use helm-eval config for persistent changes. Keys remain environment references.
+                Response retention keeps full model output. Keys remain environment references.
               </Text>
             </>
           )}
