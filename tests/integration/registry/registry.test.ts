@@ -100,6 +100,25 @@ describe("curated packs", () => {
   });
 });
 describe("signed registry", () => {
+  it("refuses oversized local packs before parsing and never activates aborted updates", async () => {
+    const config = await setup();
+    const oversized = join(config.dataDir, "oversized.json");
+    await writeFile(oversized, "x".repeat(4 * 1024 * 1024 + 1));
+    await expect(readGeneration(oversized)).rejects.toThrow("size limit");
+    const old = await readGeneration(join(bundled, "coding-2026.10.0.json"));
+    const pack = generationFrom(old);
+    const remote = server([pack]);
+    const controller = new AbortController();
+    const fetcher = (async (input: string | URL | Request, init?: RequestInit) => {
+      const response = await remote.fetcher(input, init);
+      if (String(input).endsWith(`${pack.id}.json`)) controller.abort();
+      return response;
+    }) as typeof fetch;
+    const registry = new LocalRegistry(config, bundled, fetcher);
+    await expect(registry.apply(controller.signal)).rejects.toThrow("cancelled");
+    expect((await registry.resolve(["coding"]))[0]?.id).toBe(old.id);
+    expect((await new LocalRegistry(config, bundled, remote.fetcher).apply()).installed).toBe(true);
+  });
   it("installs authenticated releases, pins old snapshots and rolls back without deleting history", async () => {
     const config = await setup();
     const old = await readGeneration(join(bundled, "coding-2026.10.0.json"));

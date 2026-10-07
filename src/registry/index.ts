@@ -1,14 +1,5 @@
 import { verify } from "node:crypto";
-import {
-  mkdir,
-  readFile,
-  readdir,
-  rename,
-  writeFile,
-  rm,
-  open,
-  type FileHandle,
-} from "node:fs/promises";
+import { mkdir, readdir, rename, writeFile, rm, open, type FileHandle } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Config, Generation, Registry, RegistryManifest } from "../domain/contracts.js";
@@ -20,6 +11,25 @@ const fail = (message: string): never => {
   throw new HelmError("RegistryVerificationFailed", message);
 };
 const PACK_LIMIT = 4 * 1024 * 1024;
+async function boundedFile(path: string, limit: number): Promise<Buffer> {
+  const file = await open(path, "r");
+  try {
+    const info = await file.stat();
+    if (!info.isFile() || info.size > limit) return fail("Registry file exceeds size limit.");
+    // One extra byte detects growth without allocating according to untrusted file contents.
+    const buffer = Buffer.alloc(info.size + 1);
+    let length = 0;
+    while (length < buffer.byteLength) {
+      const result = await file.read(buffer, length, buffer.byteLength - length, null);
+      if (result.bytesRead === 0) break;
+      length += result.bytesRead;
+    }
+    if (length > info.size) return fail("Registry file changed during verification.");
+    return buffer.subarray(0, length);
+  } finally {
+    await file.close();
+  }
+}
 export function verifyGeneration(value: unknown): Generation {
   const parsed = generationSchema.safeParse(value);
   if (!parsed.success) return fail("Invalid benchmark generation schema.");
@@ -35,7 +45,7 @@ export function verifyGeneration(value: unknown): Generation {
   return generation;
 }
 export async function readGeneration(path: string): Promise<Generation> {
-  const bytes = await readFile(path);
+  const bytes = await boundedFile(path, PACK_LIMIT);
   if (bytes.byteLength > PACK_LIMIT) return fail("Benchmark pack exceeds size limit.");
   try {
     return verifyGeneration(JSON.parse(bytes.toString("utf8")));
@@ -56,7 +66,9 @@ export class LocalRegistry implements Registry {
   }
   private async state(): Promise<State> {
     try {
-      const value: unknown = JSON.parse(await readFile(join(this.cache, "state.json"), "utf8"));
+      const value: unknown = JSON.parse(
+        (await boundedFile(join(this.cache, "state.json"), 65536)).toString("utf8"),
+      );
       if (!value || typeof value !== "object") return fail("Invalid registry state.");
       const s = value as State;
       if (
@@ -91,14 +103,16 @@ export class LocalRegistry implements Registry {
       if (file.startsWith(join(this.cache, "generations"))) {
         try {
           const proof = JSON.parse(
-            await readFile(join(this.cache, "proofs", `${generation.id}.json`), "utf8"),
+            (
+              await boundedFile(join(this.cache, "proofs", `${generation.id}.json`), 131072)
+            ).toString("utf8"),
           ) as { manifest: string; signature: string };
           const manifest = this.authenticate(
             Buffer.from(proof.manifest, "base64"),
             proof.signature,
           );
           const pack = manifest.packs.find((p) => p.id === generation.id);
-          const raw = await readFile(file);
+          const raw = await boundedFile(file, PACK_LIMIT);
           if (!pack || raw.byteLength !== pack.bytes || digest(raw) !== pack.sha256)
             return fail("Cached pack differs from its signed manifest.");
         } catch {
@@ -154,6 +168,7 @@ export class LocalRegistry implements Registry {
     const combined = signal
       ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
       : AbortSignal.timeout(15000);
+    if (signal?.aborted) throw new HelmError("Cancelled", "Registry operation cancelled.");
     const response = await this.fetcher(url, { signal: combined, redirect: "error" });
     if (!response.ok || !response.body) return fail("Registry download failed.");
     if (Number(response.headers.get("content-length")) > limit)
@@ -163,6 +178,7 @@ export class LocalRegistry implements Registry {
     let length = 0;
     try {
       while (true) {
+        if (signal?.aborted) throw new HelmError("Cancelled", "Registry operation cancelled.");
         const item = await reader.read();
         if (item.done) break;
         length += item.value.byteLength;
@@ -317,6 +333,7 @@ export class LocalRegistry implements Registry {
       await mkdir(join(this.cache, "proofs"), { recursive: true });
       // Files are immutable; the atomic active pointer is the install commit point.
       for (const generation of downloads) {
+        if (signal?.aborted) throw new HelmError("Cancelled", "Registry operation cancelled.");
         const target = join(directory, `${generation.id}.json`);
         const proof = join(this.cache, "proofs", `${generation.id}.json`);
         const staged = join(directory, `${generation.id}-${crypto.randomUUID()}.tmp`);
@@ -342,6 +359,7 @@ export class LocalRegistry implements Registry {
         state.active[generation.suite] = generation.id;
       }
       state.release = manifest.release;
+      if (signal?.aborted) throw new HelmError("Cancelled", "Registry operation cancelled.");
       await this.saveState(state);
       return { installed: true, release: manifest.release };
     });
